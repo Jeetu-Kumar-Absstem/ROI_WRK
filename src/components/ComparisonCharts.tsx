@@ -26,7 +26,7 @@ const ComparisonCharts: React.FC<ComparisonChartsProps> = ({ yearlyData, absstem
             <div>
                 <h4 className="text-xl font-semibold text-gray-800 mb-4">10-Year Cumulative Cost Projection</h4>
                 <ResponsiveContainer width="100%" height={400}>
-                    <LineChart data={yearlyData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                    <LineChart data={yearlyData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="year" label={{ value: 'Year', position: 'insideBottom', offset: -5 }} />
                         <YAxis tickFormatter={(tick) => formatCurrency(tick)} />

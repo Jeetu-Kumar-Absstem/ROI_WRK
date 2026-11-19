@@ -1,6 +1,5 @@
 // src/components/StaticChartComponents.tsx
 import React from 'react';
-import { formatIndianCurrency } from '../utils/formatting';
 
 // Helper function to format numbers in Lakhs for PDF - FIXED for negative values
 const formatInLakhsForPdf = (value: number): string => {
@@ -90,7 +89,7 @@ export const StaticMonthlyAnnualCostChart: React.FC<StaticMonthlyAnnualCostChart
     : 'Annual Cost Comparison: Liquid Supply vs PSA System';
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: `${height}px`, minHeight: '350px', textAlign: 'left' }}>
+    <div ref={containerRef} style={{ width, height: `${height}px`, minHeight: '350px', textAlign: 'left' }}>
       <svg width={svgWidth} height={height} xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0' }}>
         <rect width={svgWidth} height={height} fill="white" />
         
@@ -232,7 +231,7 @@ export const StaticROILineChart: React.FC<StaticROILineChartProps> = ({
   }
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: `${height}px`, minHeight: '400px', textAlign: 'left' }}>
+    <div ref={containerRef} style={{ width, height: `${height}px`, minHeight: '400px', textAlign: 'left' }}>
       <svg width={svgWidth} height={height} xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0' }}>
         <rect width={svgWidth} height={height} fill="white" />
         

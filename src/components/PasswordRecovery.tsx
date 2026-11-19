@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
+import { getCalculatorBaseUrl } from '../utils/authUrls';
 
 type PasswordRecoveryProps = {
   onCancel: () => void;
@@ -19,17 +20,82 @@ export default function PasswordRecovery({
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    // App.tsx already parsed the hash and called setSession before
-    // redirecting here, so we just verify the session is active.
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (error || !session) {
-        setError(
-          'Invalid or expired recovery link. Please request a new one.'
-        );
-      } else {
-        setSessionReady(true);
+    let mounted = true;
+    let timeoutId: number | undefined;
+
+    const markSessionReady = () => {
+      if (!mounted) return;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      setError(null);
+      setSessionReady(true);
+    };
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+        markSessionReady();
       }
     });
+
+    const initializeRecoverySession = async () => {
+      const query = new URLSearchParams(window.location.search);
+      const code = query.get('code');
+
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) {
+        if (mounted) setError('Invalid or expired recovery link. Please request a new one.');
+        return;
+      }
+
+      if (session) {
+        markSessionReady();
+        return;
+      }
+
+      // The current client uses Supabase's implicit flow by default. Support a
+      // PKCE callback as a compatibility path without exchanging a missing code.
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+          if (mounted) setError('Invalid or expired recovery link. Please request a new one.');
+          return;
+        }
+        markSessionReady();
+        return;
+      }
+
+      // Supabase normally processes hash tokens automatically. If URL
+      // processing is still in progress, allow the auth event to arrive before
+      // displaying the invalid-link message. The fallback is only used when
+      // both tokens are present and the SDK has not established a session yet.
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const accessToken = hashParams.get('access_token');
+      const refreshToken = hashParams.get('refresh_token');
+
+      if (accessToken && refreshToken) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (sessionError) {
+          if (mounted) setError('Invalid or expired recovery link. Please request a new one.');
+          return;
+        }
+        markSessionReady();
+        return;
+      }
+
+      timeoutId = window.setTimeout(() => {
+        if (mounted) setError('Invalid or expired recovery link. Please request a new one.');
+      }, 4000);
+    };
+
+    void initializeRecoverySession();
+
+    return () => {
+      mounted = false;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
   const handlePasswordUpdate = async (
@@ -75,7 +141,7 @@ export default function PasswordRecovery({
 
     // Redirect after 2 seconds
     setTimeout(() => {
-      window.location.href = 'https://absstem.com/calculators/';
+      window.location.href = getCalculatorBaseUrl();
     }, 2000);
   };
 

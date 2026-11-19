@@ -1,4 +1,3 @@
-import React from 'react';
 const logoUrl = 'https://absstem.com/wp-content/uploads/2025/03/Absstem_logo.svg';
 
 export default function SiteHeader() {

@@ -12,6 +12,14 @@ interface DownloadPdfButtonProps {
   letterheadPath?: string;
 }
 
+const resolveAssetPath = (path: string) => {
+  if (/^(https?:|data:|blob:)/i.test(path) || path.startsWith(import.meta.env.BASE_URL)) {
+    return path;
+  }
+
+  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+};
+
 const DownloadPdfButton: React.FC<DownloadPdfButtonProps> = ({ contentToPrint, tabName, inputs, letterheadPath }) => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -38,8 +46,10 @@ const DownloadPdfButton: React.FC<DownloadPdfButtonProps> = ({ contentToPrint, t
         };
 
         // Determine letterhead: prefer explicit prop, fall back to tabName heuristic
-        const resolvedLetterheadPath = letterheadPath
-          ?? (tabName.toLowerCase().includes('shield') ? '/absstem_shield_letterhead.jpg' : '/letterhead.jpg.jpeg');
+        const resolvedLetterheadPath = resolveAssetPath(
+          letterheadPath
+            ?? (tabName.toLowerCase().includes('shield') ? 'absstem_shield_letterhead.jpg' : 'letterhead.jpg.jpeg')
+        );
         const letterheadDataUrl = await toDataUrl(resolvedLetterheadPath);
         console.log('Using letterhead:', resolvedLetterheadPath);
 

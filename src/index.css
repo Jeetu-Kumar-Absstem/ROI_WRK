@@ -94,7 +94,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: url('/letterhead.jpg.jpeg') no-repeat top center;
+    background: var(--letterhead-url) no-repeat top center;
     background-size: cover;
     z-index: 0;
   }
@@ -106,7 +106,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: url('/absstem_shield_letterhead.jpg') no-repeat top center !important;
+    background: var(--shield-letterhead-url) no-repeat top center !important;
     background-size: cover !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;

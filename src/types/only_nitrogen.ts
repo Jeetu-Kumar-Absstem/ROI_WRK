@@ -1,3 +1,5 @@
+import type { FlowData } from './index';
+
 export const FLOW_DATA_NITROGEN_NF_PURITY: FlowData[] = [
   { purity: 95, flow: 14, airRequirement: 15 },
   { purity: 95, flow: 21, airRequirement: 22 },

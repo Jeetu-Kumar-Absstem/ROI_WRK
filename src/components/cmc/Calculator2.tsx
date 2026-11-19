@@ -4,7 +4,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -14,9 +13,9 @@ import {
 } from 'recharts';
 import DownloadPdfButton from '../DownloadPdfButton';
 import { ReportLayoutShield } from '../ReportLayoutShield';
-import { Card, DerivedBox, Field, MetricCard, NumberInput, TextInput, Verdict, SectionPill } from './UI';
-import { fmtINR, fmtLakh, n2f,formatNumber } from './format';
-import { VolumeUnit, getUnitDisplay, getUnitSuperscript, convertToNm3, convertFromNm3 } from './conversions';
+import { Card, DerivedBox, Field, MetricCard, NumberInput, TextInput, Verdict } from './UI';
+import { fmtINR, fmtLakh, formatNumber } from './format';
+import { VolumeUnit, getUnitDisplay, convertToNm3 } from './conversions';
 
 
 const fmtCost = (v: number) => `${fmtINR(v)}/-`;
@@ -268,7 +267,7 @@ const [plantCapacity, setPlantCapacity] = useState<number | ''>(22);
       verdictType,
       verdictText,
     };
-  }, [comparisonType, cylindersPerDay, gasPerCylinder, costPerCylinder, dailyUseNm3, gasCostPerNm3, powerPerM3, elecRate, plantCost, cmcYr, plantLife, oxyEsc, annualRentalCost, costMode]);
+  }, [comparisonType, cylindersPerDay, gasPerCylinder, costPerCylinder, dailyUseValue, dailyUseUnit, dailyUseNm3, gasCostValue, gasCostUnit, gasCostPerNm3, powerPerM3, elecRate, plantCost, cmcYr, plantLife, oxyEsc, annualRentalCost, costMode]);
 
   const reportTitle =
     costMode === 'new'
@@ -284,7 +283,7 @@ const [plantCapacity, setPlantCapacity] = useState<number | ''>(22);
 
   return (
     <div className="min-h-screen bg-slate-50 font-lufga-regular text-slate-900">
-     <style jsx global>{`
+     <style>{`
   @font-face {
     font-family: 'Lufga';
     src: url('${import.meta.env.BASE_URL}fonts/Lufga-Regular.otf') format('opentype');
@@ -320,7 +319,7 @@ const [plantCapacity, setPlantCapacity] = useState<number | ''>(22);
         <DownloadPdfButton
           contentToPrint={reportRef}
           tabName="CMC_CALCULATOR_2"
-          letterheadPath="/absstem_shield_letterhead.jpg"
+          letterheadPath={`${import.meta.env.BASE_URL}absstem_shield_letterhead.jpg`}
           inputs={{
             meta,
             comparisonType,

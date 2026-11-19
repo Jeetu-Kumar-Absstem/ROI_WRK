@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Database, Zap, DollarSign, IndianRupee } from 'lucide-react';
+import { Database, Zap, IndianRupee } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, ResponsiveContainer, Legend, ReferenceLine } from 'recharts';
 import { CylinderInputs, CylinderResult, GAS_TYPES, CYLINDER_VOLUMES, LOAD_FACTORS, PURITIES, OXYGEN_PURITIES, INTEREST_RATES, DEPRECIATION_RATES, FLOW_DATA, OXYGEN_FLOW_DATA, COMPRESSOR_DATA } from '../types/calculator';
 import { calculateCylinderRoi } from '../utils/cylinderCalculations';
@@ -62,7 +62,6 @@ export default function PSAVsCylinders() {
     .sort((a, b) => a - b);
   // Threshold is the max single-unit flow for this gas+purity; matches cylinderCalculations.ts logic
   // Oxygen (purity 95): ~250 NM³/hr  |  Nitrogen (purity-dependent): up to ~2362 NM³/hr
-  const LARGE_FLOW_THRESHOLD = availableFlows.length > 0 ? Math.max(...availableFlows) : 2362;
 
   if (!results) return <div>Loading...</div>;
 

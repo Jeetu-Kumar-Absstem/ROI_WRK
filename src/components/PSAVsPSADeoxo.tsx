@@ -4,10 +4,9 @@ import { Line, LineChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, BarChart
 import DownloadPdfButton from './DownloadPdfButton';
 import { ReportLayout } from './ReportLayout';
 import { CompressorData, NitrogenModel, OperationalParams as OperationalParamsType } from './types';
-import { COMPRESSOR_DATA, FLOW_DATA, LOAD_FACTORS, PURITIES } from '../types/calculator';
+import { COMPRESSOR_DATA, FLOW_DATA, LOAD_FACTORS } from '../types/calculator';
 import { deoxoDataForAmmonia, deoxoDataForHydrogen, DeoxoDataItem } from '../data/deoxoData';
 import { formatIndianCurrency, formatLoadFactor, formatNumber } from '../utils/formatting';
-import { formatIndianNumber } from '../utils/formatters';
 import {
   CalculatedDeoxoSystem,
   CalculatedPsaSystem,
@@ -46,14 +45,12 @@ interface SystemConfigurationCardProps {
   title: string;
   titleClassName: string;
   borderClassName: string;
-  purity: string;
   flow: string;
   utilizationFactor: number;
   plantCost: number;
   selectedModel: NitrogenModel | null;
   selectedCompressor: CompressorData | null;
   flowOptions: NitrogenModel[];
-  onPurityChange: (value: string) => void;
   onFlowChange: (value: string) => void;
   onUtilizationFactorChange: (value: number) => void;
   onCompressorChange: (value: string) => void;
@@ -135,22 +132,6 @@ function getSuitableCompressors(model: NitrogenModel | null): CompressorData[] {
   return COMPRESSOR_DATA
     .filter((compressor) => compressor.airFlow >= parseFloat(model.AirRequirement))
     .sort((left, right) => left.airFlow - right.airFlow);
-}
-
-function formatAxisINRMixed(value: number) {
-  if (!Number.isFinite(value)) {
-    return '';
-  }
-
-  return Math.abs(value) >= 100000 ? `Ã¢â€šÂ¹${(value / 100000).toFixed(1)}L` : formatIndianCurrency(value);
-}
-
-function formatAxisINRFull(value: number) {
-  if (!Number.isFinite(value)) {
-    return '';
-  }
-
-  return formatIndianNumber(value, 0);
 }
 
 function formatAxisLakhs(value: number) {
@@ -261,14 +242,12 @@ function SystemConfigurationCard({
   title,
   titleClassName,
   borderClassName,
-  purity,
   flow,
   utilizationFactor,
   plantCost,
   selectedModel,
   selectedCompressor,
   flowOptions,
-  onPurityChange,
   onFlowChange,
   onUtilizationFactorChange,
   onCompressorChange,
@@ -427,7 +406,7 @@ function PSAVsPSADeoxo() {
     flowRequired: 300,
   });
 
-  const [psaPurity, setPsaPurity] = useState(FIXED_PSA_PURITY);
+  const [psaPurity] = useState(FIXED_PSA_PURITY);
 
   const [psaFlow, setPsaFlow] = useState<string>(() => getAutoSelectedPsaFlow(300));
   const [psaModel, setPsaModel] = useState<NitrogenModel | null>(() => {
@@ -444,8 +423,8 @@ function PSAVsPSADeoxo() {
   const [psaUtilizationFactor, setPsaUtilizationFactor] = useState(0.9);
   const [psaPlantCost, setPsaPlantCost] = useState(5000000);
 
-  const [deoxoPurity, setDeoxoPurity] = useState(FIXED_DEOXO_BASE_PURITY);
-  const [deoxoDataPurity, setDeoxoDataPurity] = useState(FIXED_DEOXO_FINAL_PURITY);
+  const [deoxoPurity] = useState(FIXED_DEOXO_BASE_PURITY);
+  const [deoxoDataPurity] = useState(FIXED_DEOXO_FINAL_PURITY);
   const [deoxoPsaFlow, setDeoxoPsaFlow] = useState<string>(() => {
     const psaF = getAutoSelectedPsaFlow(300);
     return getDeoxoPsaFlowForPsaFlow(parseFloat(psaF));
@@ -488,7 +467,6 @@ function PSAVsPSADeoxo() {
   const psaFlowOptions = buildNitrogenModels(psaPurity);
   const deoxoFlowOptions = buildNitrogenModels(deoxoPurity);
   const deoxoDataOptions = reagentType === 'hydrogen' ? deoxoDataForHydrogen : deoxoDataForAmmonia;
-  const deoxoPurityOptions = [Number(FIXED_DEOXO_FINAL_PURITY)];
 
   // Runs on mount AND whenever flowRequired changes.
   // Purity is always fixed so all the old purity-guard/clear effects are removed.
@@ -618,14 +596,6 @@ function PSAVsPSADeoxo() {
     }
   };
 
-  const handleDeoxoPsaFlowChange = (value: string) => {
-    setDeoxoPsaFlow(value);
-    const model = deoxoFlowOptions.find((item) => item.Flow === value) ?? null;
-    setDeoxoModel(model);
-    const compressors = getSuitableCompressors(model);
-    setDeoxoCompressor(compressors[0] ?? null);
-    setSelectedDeoxoFlow('');
-  };
 
   const handleCompressorSelection = (
     value: string,
@@ -699,14 +669,12 @@ function PSAVsPSADeoxo() {
           title="Absstem PSA System Configuration"
           titleClassName="text-blue-800"
           borderClassName="border-blue-200"
-          purity={psaPurity}
           flow={psaFlow}
           utilizationFactor={psaUtilizationFactor}
           plantCost={psaPlantCost}
           selectedModel={psaModel}
           selectedCompressor={psaCompressor}
           flowOptions={psaFlowOptions}
-          onPurityChange={setPsaPurity}
           onFlowChange={handlePsaFlowChange}
           onUtilizationFactorChange={setPsaUtilizationFactor}
           onCompressorChange={(value) => handleCompressorSelection(value, psaModel, setPsaCompressor)}
@@ -718,14 +686,12 @@ function PSAVsPSADeoxo() {
           title="Absstem PSA + Deoxo Configuration"
           titleClassName="text-blue-800"
           borderClassName="border-emerald-200"
-          purity={deoxoPurity}
           flow={deoxoPsaFlow}
           utilizationFactor={deoxoUtilizationFactor}
           plantCost={deoxoPlantCost}
           selectedModel={deoxoModel}
           selectedCompressor={deoxoCompressor}
           flowOptions={deoxoFlowOptions}
-          onPurityChange={setDeoxoPurity}
           onFlowChange={() => {/* auto-derived from PSA flow */}}
           onUtilizationFactorChange={setDeoxoUtilizationFactor}
           onCompressorChange={(value) => handleCompressorSelection(value, deoxoModel, setDeoxoCompressor)}

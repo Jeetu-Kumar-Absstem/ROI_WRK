@@ -16,7 +16,7 @@ import { ReportLayoutShield } from '../ReportLayoutShield';
 import BreakdownTable, { type BreakdownRow } from './BreakdownTable';
 import { Card, DerivedBox, Field, MetricCard, NumberInput, TextInput, Verdict, SectionPill } from './UI';
 import { fmtINR, fmtK, fmtLakh, n2f } from './format';
-import { VolumeUnit, getUnitDisplay, getUnitSuperscript, convertToNm3, convertFromNm3 } from './conversions';
+import { VolumeUnit, getUnitDisplay, convertToNm3 } from './conversions';
 
 const fmtCost = (v: number) => `${fmtINR(v)}/-`;
 
@@ -82,17 +82,6 @@ function sanitizePositive(value: string, fallback = 160000) {
   return parsed;
 }
 
-function getRoiMetrics(annualSavings: number, plantCost: number) {
-  if (annualSavings <= 0 || plantCost <= 0) {
-    return { roiPercentage: null as number | null, paybackMonths: null as number | null };
-  }
-
-  return {
-    roiPercentage: (annualSavings / plantCost) * 100,
-    paybackMonths: plantCost / (annualSavings / 12),
-  };
-}
-
 export default function CMCCalculator1() {
   const reportRef = useRef<HTMLDivElement>(null);
   const [meta, setMeta] = useState<PrintMeta>({ client: '', by: '', plant: '' });
@@ -102,7 +91,6 @@ export default function CMCCalculator1() {
   const [pmEach, setPmEach] = useState(10000);
   const [cons, setCons] = useState(55000);
   const [bdSpares, setBdSpares] = useState(80000);
-  const [bdCount] = useState(1);
   const [dtMode, setDtMode] = useState<DtMode>('cylinder');
   const [dtQty, setDtQty] = useState(DT_MODES.cylinder.qtyDef);
   const [dtGpu, setDtGpu] = useState(DT_MODES.cylinder.gpuDef);
@@ -152,8 +140,6 @@ export default function CMCCalculator1() {
     let gasPerBd: number;
     let gasAnnual: number;
     let unitPriceDt: number;
-    let gasConsumedLabel: string;
-
     if (dtMode === 'cylinder') {
       oxyPerDay = dq * dc;
       oxyPerBd = oxyPerDay * add;
@@ -161,7 +147,6 @@ export default function CMCCalculator1() {
       gasPerBd = dq * dg * add;
       gasAnnual = gasPerBd * bdc;
       unitPriceDt = dg > 0 ? dc / dg : 0;
-      gasConsumedLabel = `Gas consumed: ${gasAnnual.toFixed(0)} m³/yr @ ${fmtINR(unitPriceDt)}/m³`;
     } else {
       // Liquid mode: daily use in Nm3 × gas cost per Nm3
       const loxDailyNm3 = convertToNm3(loxDailyUseValue, loxDailyUseUnit);
@@ -172,7 +157,6 @@ export default function CMCCalculator1() {
       gasPerBd = loxDailyNm3 * add;
       gasAnnual = gasPerBd * bdc;
       unitPriceDt = loxGasCostPerNm3;
-      gasConsumedLabel = `Gas consumed: ${gasAnnual.toFixed(0)} Nm³/yr @ ${fmtINR(unitPriceDt)}/Nm³`;
     }
 
     const loxRental = dtMode === 'cylinder' ? 0 : n2f(loxRentalCost);
@@ -276,7 +260,6 @@ export default function CMCCalculator1() {
     };
   }, [avgDowntimePerYear, bdSpares, cmcCost, cmcDd, cons, dtCost, dtGpu, dtMode, dtOther, dtQty, pmEach, pmVisits, loxDailyUseValue, loxDailyUseUnit, loxGasCostValue, loxGasCostUnit, loxRentalCost, maintenanceMode, invoiceCost]);
 
-  const roiMetrics = getRoiMetrics(calculations.annualSavings, calculations.cmcTotal);
   const verdictType = calculations.annualSavings >= 0 ? 'save' : 'loss';
   const verdictText =
   calculations.annualSavings >= 0
@@ -388,7 +371,7 @@ export default function CMCCalculator1() {
 
   return (
     <div className="min-h-screen bg-slate-50 font-lufga-regular text-slate-900">
-     <style jsx global>{`
+     <style>{`
   @font-face {
     font-family: 'Lufga';
     src: url('${import.meta.env.BASE_URL}fonts/Lufga-Regular.otf') format('opentype');
@@ -420,7 +403,7 @@ export default function CMCCalculator1() {
         <DownloadPdfButton
           contentToPrint={reportRef}
           tabName="CMC_CALCULATOR_1"
-          letterheadPath="/absstem_shield_letterhead.jpg"
+          letterheadPath={`${import.meta.env.BASE_URL}absstem_shield_letterhead.jpg`}
           inputs={{
             meta,
             maintenanceMode,

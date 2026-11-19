@@ -1,6 +1,6 @@
 // src/components/PSAVsLiquid.tsx
 import { useState, useRef, useEffect } from 'react';
-import { Calculator, DollarSign, Zap, IndianRupee } from 'lucide-react';
+import { Calculator, Zap, IndianRupee } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, ResponsiveContainer, Legend, ReferenceLine } from 'recharts';
 import { RoiInputs, GAS_TYPES, LIQUID_UNITS, PURITIES, OXYGEN_PURITIES, INTEREST_RATES, DEPRECIATION_RATES, LOAD_FACTORS_LIQUID as LOAD_FACTORS, FLOW_DATA, OXYGEN_FLOW_DATA, COMPRESSOR_DATA } from '../types/calculator';
 import { calculateLiquidRoi } from '../utils/liquidCalculations';
@@ -119,8 +119,6 @@ export default function PSAVsLiquid() {
   const roiRange = Math.max(roiMax - roiMin, 1);
   const roiBuffer = roiRange * 0.05;
 
-  const breakEvenYearIndex = Math.ceil((result.paybackPeriodMonths ?? 0) / 12);
-  const breakEvenYearLabel = breakEvenYearIndex > 0 && breakEvenYearIndex <= 10 ? `Year ${breakEvenYearIndex}` : undefined;
 
   const availablePurities = inputs.gasType === 'oxygen' ? OXYGEN_PURITIES : PURITIES;
   const maxCompressorAirFlow = Math.max(...COMPRESSOR_DATA.map((compressor) => compressor.airFlow));

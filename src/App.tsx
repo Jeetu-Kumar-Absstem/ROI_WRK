@@ -12,8 +12,14 @@ import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import Login from './components/Login';
 import PasswordRecovery from './components/PasswordRecovery';
+import { getCalculatorBaseUrl, getRecoveryRedirectUrl } from './utils/authUrls';
 
 const lufgaFontStyle = `
+  :root {
+    --letterhead-url: url('${import.meta.env.BASE_URL}letterhead.jpg.jpeg');
+    --shield-letterhead-url: url('${import.meta.env.BASE_URL}absstem_shield_letterhead.jpg');
+  }
+
   @font-face {
     font-family: 'Lufga';
     src: url('${import.meta.env.BASE_URL}fonts/Lufga-Regular.otf') format('opentype');
@@ -44,7 +50,7 @@ export default function App() {
   const isRecoveryMode =
     window.location.pathname === '/calculators/reset-password' ||
     window.location.pathname === '/reset-password';
-  const handleRecoveryExit = () => { window.location.href = '/calculators/'; };
+  const handleRecoveryExit = () => { window.location.href = getCalculatorBaseUrl(); };
 
   useEffect(() => {
 
@@ -64,9 +70,9 @@ export default function App() {
           .setSession({ access_token, refresh_token })
           .then(() => {
             if (type === 'recovery') {
-              window.location.href = '/calculators/reset-password';
+              window.location.href = getRecoveryRedirectUrl();
             } else {
-              window.history.replaceState({}, '', '/calculators');
+              window.history.replaceState({}, '', getCalculatorBaseUrl());
             }
           });
       }
@@ -87,7 +93,7 @@ export default function App() {
       subscription.unsubscribe();
     };
 
-  }, []);
+  }, [isRecoveryMode]);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();

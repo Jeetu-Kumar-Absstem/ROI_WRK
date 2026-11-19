@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
+import { getCalculatorBaseUrl, getRecoveryRedirectUrl } from '../utils/authUrls';
 
 // Lufga font faces — place the .otf files in your /public/fonts/ folder
 const lufgaFontStyle = `
@@ -132,8 +133,7 @@ const Login = () => {
     // ✅ FIX 1: redirectTo points to /calculators/reset-password (Hostinger).
     // This URL must also be added to the Supabase Auth redirect allowlist.
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo:
-'https://absstem.com/calculators/reset-password',
+      redirectTo: getRecoveryRedirectUrl(),
     });
 
     if (error) {
@@ -185,7 +185,7 @@ const Login = () => {
         data: profilePayload,
         // ✅ FIX 2: emailRedirectTo tells Supabase where to send the user
         // after they click the confirmation link in their inbox.
-        emailRedirectTo:'https://absstem.com/calculators/',
+        emailRedirectTo: getCalculatorBaseUrl(),
       },
     });
 
