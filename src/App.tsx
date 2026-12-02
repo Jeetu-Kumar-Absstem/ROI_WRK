@@ -8,14 +8,12 @@ import PSAVsAnyPSA from './components/PSAVsAnyPSA';
 import PSAVsPSADeoxo from './components/PSAVsPSADeoxo';
 
 import { CmcApp } from './components/cmc';
-import SiteHeader from './components/SiteHeader';
-import SiteFooter from './components/SiteFooter';
 import Login from './components/Login';
 import PasswordRecovery from './components/PasswordRecovery';
-import { getCalculatorBaseUrl, getRecoveryRedirectUrl } from './utils/authUrls';
+import { getCalculatorBaseUrl, getRecoveryRedirectUrl, isRecoveryPath } from './utils/authUrls';
 
 const lufgaFontStyle = `
-  :root {
+  .roi-calculator {
     --letterhead-url: url('${import.meta.env.BASE_URL}letterhead.jpg.jpeg');
     --shield-letterhead-url: url('${import.meta.env.BASE_URL}absstem_shield_letterhead.jpg');
   }
@@ -45,11 +43,7 @@ export default function App() {
   const [activeGroup, setActiveGroup] = useState<Group>('new-psa');
   const [activeTab, setActiveTab] = useState('psa-vs-liquid');
 
-  // Match both /calculators/reset-password (Hostinger) and /reset-password (Vercel)
-  // so both deployments continue to work during the migration period.
-  const isRecoveryMode =
-    window.location.pathname === '/calculators/reset-password' ||
-    window.location.pathname === '/reset-password';
+  const isRecoveryMode = isRecoveryPath(window.location.pathname);
   const handleRecoveryExit = () => { window.location.href = getCalculatorBaseUrl(); };
 
   useEffect(() => {
@@ -122,15 +116,7 @@ export default function App() {
   const activeTabs = activeGroup === 'new-psa' ? newPsaTabs : existingPsaTabs;
 
   if (isRecoveryMode) {
-    return (
-      <div className="min-h-screen bg-slate-100 flex flex-col">
-        <SiteHeader />
-        <main className="flex-1">
-          <PasswordRecovery onCancel={handleRecoveryExit} />
-        </main>
-        <SiteFooter />
-      </div>
-    );
+    return <PasswordRecovery onCancel={handleRecoveryExit} />;
   }
 
   if (!session) {

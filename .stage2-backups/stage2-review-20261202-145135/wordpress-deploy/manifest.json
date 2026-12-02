@@ -1,0 +1,31 @@
+{
+  "index.css": {
+    "file": "assets/index-fb6fa6d6.css",
+    "src": "index.css"
+  },
+  "index.html": {
+    "css": [
+      "assets/index-fb6fa6d6.css"
+    ],
+    "dynamicImports": [
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/canvg/lib/index.es.js"
+    ],
+    "file": "assets/index-55916b28.js",
+    "isEntry": true,
+    "src": "index.html"
+  },
+  "node_modules/canvg/lib/index.es.js": {
+    "file": "assets/index.es-d7780005.js",
+    "imports": [
+      "index.html"
+    ],
+    "isDynamicEntry": true,
+    "src": "node_modules/canvg/lib/index.es.js"
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-2a6231f9.js",
+    "isDynamicEntry": true,
+    "src": "node_modules/dompurify/dist/purify.es.mjs"
+  }
+}

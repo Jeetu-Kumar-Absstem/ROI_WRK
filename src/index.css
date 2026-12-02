@@ -7,88 +7,118 @@
   margin: 12mm;
 }
 
+/* The mount wrapper is the only styling boundary owned by this application. */
+.roi-calculator {
+  isolation: isolate;
+}
+
+/* Tailwind's container plugin is disabled because it cannot be selector-scoped. */
+.roi-calculator .container {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .roi-calculator .container { max-width: 640px; }
+}
+
+@media (min-width: 768px) {
+  .roi-calculator .container { max-width: 768px; }
+}
+
+@media (min-width: 1024px) {
+  .roi-calculator .container { max-width: 1024px; }
+}
+
+@media (min-width: 1280px) {
+  .roi-calculator .container { max-width: 1280px; }
+}
+
+@media (min-width: 1536px) {
+  .roi-calculator .container { max-width: 1536px; }
+}
+
 @media print {
-  body {
+  .roi-calculator {
     font-family: serif;
     background-color: transparent !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  .print-container {
+  .roi-calculator .print-container {
     display: block !important;
     position: static !important;
   }
 
-  .print-hidden {
+  .roi-calculator .print-hidden {
     display: none !important;
   }
 
-  .report-summary {
+  .roi-calculator .report-summary {
     page-break-after: always;
   }
 
   /* Preserve CSS grid in print, but collapse to single column */
-  .grid {
+  .roi-calculator .grid {
     display: grid !important;
   }
 
-  .lg\:col-span-1, .lg\:col-span-2, .md\:grid-cols-2, .md\:grid-cols-3 {
+  .roi-calculator .lg\:col-span-1, .roi-calculator .lg\:col-span-2, .roi-calculator .md\:grid-cols-2, .roi-calculator .md\:grid-cols-3 {
     grid-column: span 1 / span 1 !important;
     grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
   }
   
-  .bg-white.p-6.rounded-lg.shadow.border, .bg-white.p-6.rounded-lg.shadow-md.border {
+  .roi-calculator .bg-white.p-6.rounded-lg.shadow.border, .roi-calculator .bg-white.p-6.rounded-lg.shadow-md.border {
     border: none;
     box-shadow: none;
   }
 
-  .bg-gradient-to-br {
+  .roi-calculator .bg-gradient-to-br {
     background: none !important;
     background-color: transparent !important;
   }
   /* Remove gradients on print to reveal letterhead */
-  .bg-gradient-to-r {
+  .roi-calculator .bg-gradient-to-r {
     background-image: none !important;
     background-color: transparent !important;
   }
   /* Make white boxes transparent so letterhead shows through */
-  .bg-white, .bg-gray-50, .bg-gray-100 {
+  .roi-calculator .bg-white, .roi-calculator .bg-gray-50, .roi-calculator .bg-gray-100 {
     background-color: transparent !important;
   }
 
   /* Remove borders and shadows globally in print */
-  .border, .border-b, .border-t, .border-l, .border-r,
-  .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+  .roi-calculator .border, .roi-calculator .border-b, .roi-calculator .border-t, .roi-calculator .border-l, .roi-calculator .border-r,
+  .roi-calculator .shadow, .roi-calculator .shadow-sm, .roi-calculator .shadow-md, .roi-calculator .shadow-lg, .roi-calculator .shadow-xl {
     border: none !important;
     box-shadow: none !important;
   }
 
   /* Header date pill should be transparent over letterhead */
-  .print-container .bg-white.bg-opacity-90 {
+  .roi-calculator .print-container .bg-white.bg-opacity-90 {
     background-color: transparent !important;
   }
 
   /* Make recharts background transparent */
-  .recharts-surface, .recharts-cartesian-grid, .recharts-legend-wrapper, .recharts-tooltip-wrapper {
+  .roi-calculator .recharts-surface, .roi-calculator .recharts-cartesian-grid, .roi-calculator .recharts-legend-wrapper, .roi-calculator .recharts-tooltip-wrapper {
     background: transparent !important;
   }
 
   /* Make table backgrounds transparent */
-  table, thead, tbody, tr, th, td {
+  .roi-calculator table, .roi-calculator thead, .roi-calculator tbody, .roi-calculator tr, .roi-calculator th, .roi-calculator td {
     background-color: transparent !important;
   }
   
-  h1, h2, h3, h4, h5, h6 {
+  .roi-calculator h1, .roi-calculator h2, .roi-calculator h3, .roi-calculator h4, .roi-calculator h5, .roi-calculator h6 {
     page-break-after: avoid;
   }
 
-  table, figure, .recharts-wrapper {
+  .roi-calculator table, .roi-calculator figure, .roi-calculator .recharts-wrapper {
     page-break-inside: avoid;
   }
 
   /* Fixed letterhead background across all pages */
-  .print-letterhead-fixed {
+  .roi-calculator .print-letterhead-fixed {
     position: fixed;
     top: 0;
     left: 0;
@@ -100,7 +130,7 @@
   }
 
   /* Shield letterhead — used by ReportLayoutShield (SHIELD tab) */
-  .print-letterhead-shield-fixed {
+  .roi-calculator .print-letterhead-shield-fixed {
     position: fixed;
     top: 0;
     left: 0;
@@ -113,43 +143,43 @@
     z-index: 0;
   }
 
-  .print-container, .report-content { position: relative; z-index: 1; }
+  .roi-calculator .print-container, .roi-calculator .report-content { position: relative; z-index: 1; }
   
   /* Ensure large-screen grids collapse to single column in print */
-  .lg\:grid-cols-2, .lg\:grid-cols-3 {
+  .roi-calculator .lg\:grid-cols-2, .roi-calculator .lg\:grid-cols-3 {
     grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
   }
   
   /* Improve text wrapping and justification to prevent clipping */
-  .report-content, .report-content p, .report-content li {
+  .roi-calculator .report-content, .roi-calculator .report-content p, .roi-calculator .report-content li {
     text-align: justify !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
   }
   
   /* Allow flex rows to wrap in print */
-  .print-container .flex {
+  .roi-calculator .print-container .flex {
     flex-wrap: wrap !important;
   }
   
   /* Charts should not overflow horizontally */
-  .recharts-wrapper {
+  .roi-calculator .recharts-wrapper {
     width: 100% !important;
     max-width: 100% !important;
     background: transparent !important;
   }
   
   /* Hide specific items for print */
-  li.print-hide-load-factor { display: none !important; }
+  .roi-calculator li.print-hide-load-factor { display: none !important; }
   
   /* Prevent child overflow in cards and flex rows on print */
-  .print-page .bg-white { min-width: 0 !important; }
-  .print-page .flex { min-width: 0 !important; }
-  .print-page .flex > * { min-width: 0 !important; }
+  .roi-calculator .print-page .bg-white { min-width: 0 !important; }
+  .roi-calculator .print-page .flex { min-width: 0 !important; }
+  .roi-calculator .print-page .flex > * { min-width: 0 !important; }
 
   /* Position per-page footer correctly in PDF/print */
-  .print-page { position: relative !important; }
-  .print-page-footer {
+  .roi-calculator .print-page { position: relative !important; }
+  .roi-calculator .print-page-footer {
     position: absolute !important;
     bottom: 20px !important;
     left: 24px !important;
@@ -162,21 +192,21 @@
   }
 
   /* Add top/bottom padding so content clears letterhead and footer in print */
-  .report-content {
+  .roi-calculator .report-content {
     padding-top: 140px !important;
     padding-bottom: 170px !important;
     background: transparent !important;
   }
 
   /* Increase top/bottom spacing specifically for Page 2 */
-  .print-page-2 {
+  .roi-calculator .print-page-2 {
     padding-top: 260px !important;
     padding-bottom: 180px !important;
   }
 }
 
 /* Export overlay mode: clear backgrounds to reveal letterhead, add safe padding */
-.export-mode, .export-mode * {
+.roi-calculator .export-mode, .roi-calculator .export-mode * {
   background: none !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -186,52 +216,52 @@
 /* Preserve breakdown-table row colors during export capture */
 /* These targeted rules win over the blanket wipe above because they */
 /* come later in the stylesheet and match a more specific selector. */
-.export-mode tr.pdf-row-section {
+.roi-calculator .export-mode tr.pdf-row-section {
   background-color: #dbeafe !important;
 }
-.export-mode tr.pdf-row-total {
+.roi-calculator .export-mode tr.pdf-row-total {
   background-color: #dcfce7 !important;
 }
-.export-mode tr.pdf-row-even {
+.roi-calculator .export-mode tr.pdf-row-even {
   background-color: #ffffff !important;
 }
-.export-mode tr.pdf-row-odd {
+.roi-calculator .export-mode tr.pdf-row-odd {
   background-color: #f8fafc !important;
 }
 
 /* Preserve full calculation sheet row colors (Calculator2 report) during export capture */
-.export-mode tr.pdf-row-header2 {
+.roi-calculator .export-mode tr.pdf-row-header2 {
   background-color: #fda4af !important;
 }
-.export-mode tr.pdf-row-section2 {
+.roi-calculator .export-mode tr.pdf-row-section2 {
   background-color: #86efac !important;
 }
-.export-mode tr.pdf-row-total2 {
+.roi-calculator .export-mode tr.pdf-row-total2 {
   background-color: #22c55e !important;
 }
-.export-mode tr.pdf-row-data2 {
+.roi-calculator .export-mode tr.pdf-row-data2 {
   background-color: #ffffff !important;
 }
 
-.export-mode {
+.roi-calculator .export-mode {
   display: block !important; /* override hidden on print container during capture */
   visibility: visible !important;
 }
 
-.export-mode.print-container {
+.roi-calculator .export-mode.print-container {
   display: block !important;
   /* Constrain export area to A4 width for consistent page screenshots */
   width: 794px !important; /* ~A4 portrait at 96dpi */
   margin: 0 auto !important;
 }
 
-.export-mode .print-letterhead-fixed,
-.export-mode .print-letterhead-shield-fixed {
+.roi-calculator .export-mode .print-letterhead-fixed,
+.roi-calculator .export-mode .print-letterhead-shield-fixed {
   display: none !important;
 }
 
 /* A4 page sizing for export captures */
-.export-mode .print-page {
+.roi-calculator .export-mode .print-page {
   width: 794px !important;
   min-height: 1123px !important;
   box-sizing: border-box !important;
@@ -241,19 +271,19 @@
 }
 
 /* Kill top margin on first element inside each captured page */
-.export-mode .print-page > *:first-child {
+.roi-calculator .export-mode .print-page > *:first-child {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
 
-.export-mode .report-content {
+.roi-calculator .export-mode .report-content {
   padding-top: 0px !important;
   padding-bottom: 88px !important;
   background: #ffffff !important;
 }
 
 /* Per-page footer styling for exports */
-.export-mode .print-page-footer {
+.roi-calculator .export-mode .print-page-footer {
   position: absolute !important;
   bottom: 20px !important;
   left: 24px !important;
@@ -266,12 +296,12 @@
 }
 
 /* Print helper classes */
-.print-body {
+.roi-calculator .print-body {
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
 
 @media print {
   /* legacy class kept for compatibility, not used anymore */
-  .print-letterhead { display: none; }
+  .roi-calculator .print-letterhead { display: none; }
 }

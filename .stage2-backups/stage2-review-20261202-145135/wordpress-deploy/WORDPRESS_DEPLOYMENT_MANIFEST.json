@@ -1,0 +1,28 @@
+{
+  "buildVersion": "1fb88800812a307c5ce4ff2bd1980d66bfc3b26f",
+  "buildTimestamp": "2026-12-02T14:44:34.2549067+05:30",
+  "buildCommand": "npm run build",
+  "basePathAssumption": "/",
+  "entryJavaScript": "assets/index-55916b28.js",
+  "entryCss": [
+    "assets/index-fb6fa6d6.css"
+  ],
+  "dynamicJavaScript": [
+    "assets/index.es-d7780005.js",
+    "assets/purify.es-2a6231f9.js"
+  ],
+  "assetDirectories": [
+    "assets/",
+    "fonts/"
+  ],
+  "rootAssets": [
+    "absstem_shield_letterhead.jpg",
+    "absstem_shield_letterhead.jpg.png",
+    "letterhead.jpg.jpeg"
+  ],
+  "environmentAssumptions": [
+    "VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are supplied at build time",
+    "Rebuild with the WordPress plugin's actual public asset URL before deployment",
+    "The plugin renders one element with data-absstem-roi-calculator"
+  ]
+}
