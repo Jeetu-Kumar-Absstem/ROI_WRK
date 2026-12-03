@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 define('ABSSTEM_ROI_PLUGIN_VERSION', '0.1.0');
 
 /**
- * Return the configured calculator page slug.
+ * Return the configured primary calculator page slug.
  *
  * The default matches the approved `/calculators/` route. A site-specific
  * integration can override it with the `absstem_roi_page_slug` filter.
@@ -23,6 +23,33 @@ define('ABSSTEM_ROI_PLUGIN_VERSION', '0.1.0');
 function absstem_roi_page_slug() {
     $slug = apply_filters('absstem_roi_page_slug', 'calculators');
     return sanitize_title($slug) ?: 'calculators';
+}
+
+/**
+ * Return the optional additional test page slug.
+ *
+ * Set the filter to an empty value to disable the additional page. This keeps
+ * the existing calculators page as the primary/default integration.
+ */
+function absstem_roi_additional_page_slug() {
+    $slug = apply_filters('absstem_roi_additional_page_slug', 'roiCalculator');
+    $slug = is_string($slug) ? trim($slug) : '';
+
+    if ($slug !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $slug)) {
+        return $slug;
+    }
+
+    return sanitize_title($slug);
+}
+
+function absstem_roi_page_slugs() {
+    $additional_slug = absstem_roi_additional_page_slug();
+
+    return array_values(array_filter(array_unique(array(
+        absstem_roi_page_slug(),
+        $additional_slug,
+        sanitize_title($additional_slug),
+    ))));
 }
 
 /**
@@ -36,6 +63,11 @@ function absstem_roi_page_id() {
     }
 
     $page = get_page_by_path(absstem_roi_page_slug(), OBJECT, 'page');
+    return $page instanceof WP_Post ? (int) $page->ID : 0;
+}
+
+function absstem_roi_page_id_for_slug($slug) {
+    $page = get_page_by_path($slug, OBJECT, 'page');
     return $page instanceof WP_Post ? (int) $page->ID : 0;
 }
 
@@ -307,13 +339,34 @@ add_shortcode('absstem_roi_calculator', 'absstem_roi_shortcode');
  * rendering the React mount element.
  */
 function absstem_roi_is_calculator_page() {
+    if (absstem_roi_is_recovery_request()) {
+        return true;
+    }
+
     $page_id = absstem_roi_page_id();
 
     if ($page_id > 0) {
-        return is_page($page_id);
+        if (is_page($page_id)) {
+            return true;
+        }
+
+        foreach (absstem_roi_page_slugs() as $page_slug) {
+            $additional_page_id = absstem_roi_page_id_for_slug($page_slug);
+            if ($additional_page_id > 0 && is_page($additional_page_id)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    return is_page(absstem_roi_page_slug());
+    foreach (absstem_roi_page_slugs() as $page_slug) {
+        if (is_page($page_slug)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 function absstem_roi_enqueue_on_calculator_page() {
@@ -324,13 +377,13 @@ function absstem_roi_enqueue_on_calculator_page() {
 add_action('wp_enqueue_scripts', 'absstem_roi_enqueue_on_calculator_page', 20);
 
 function absstem_roi_register_rewrite_rules() {
-    $page_slug = preg_quote(absstem_roi_page_slug(), '#');
-
-    add_rewrite_rule(
-        '^' . $page_slug . '/reset-password/?$',
-        'index.php?absstem_roi_recovery=1',
-        'top'
-    );
+    foreach (absstem_roi_page_slugs() as $page_slug) {
+        add_rewrite_rule(
+            '^' . preg_quote($page_slug, '#') . '/reset-password/?$',
+            'index.php?absstem_roi_recovery=1',
+            'top'
+        );
+    }
 
     add_rewrite_rule(
         '^reset-password/?$',
@@ -350,12 +403,27 @@ function absstem_roi_resolve_recovery_request($query_vars) {
     }
 
     unset($query_vars['absstem_roi_recovery']);
-    $page_id = absstem_roi_page_id();
+    $page_slug = absstem_roi_page_slug();
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+    $request_path = wp_parse_url($request_uri, PHP_URL_PATH);
+
+    if (is_string($request_path)) {
+        foreach (absstem_roi_page_slugs() as $candidate_slug) {
+            if (preg_match('#/' . preg_quote($candidate_slug, '#') . '/reset-password/?$#', $request_path)) {
+                $page_slug = $candidate_slug;
+                break;
+            }
+        }
+    }
+
+    $page_id = $page_slug === absstem_roi_page_slug()
+        ? absstem_roi_page_id()
+        : absstem_roi_page_id_for_slug($page_slug);
 
     if ($page_id > 0) {
         $query_vars['page_id'] = $page_id;
     } else {
-        $query_vars['pagename'] = absstem_roi_page_slug();
+        $query_vars['pagename'] = $page_slug;
     }
 
     return $query_vars;
@@ -369,11 +437,13 @@ function absstem_roi_is_recovery_request() {
         return false;
     }
 
-    $page_slug = preg_quote(absstem_roi_page_slug(), '#');
-    return (bool) preg_match(
-        '#/(?:' . $page_slug . '/reset-password|reset-password)/?$#',
-        untrailingslashit($request_path)
-    );
+    foreach (absstem_roi_page_slugs() as $page_slug) {
+        if (preg_match('#/' . preg_quote($page_slug, '#') . '/reset-password/?$#', $request_path)) {
+            return true;
+        }
+    }
+
+    return (bool) preg_match('#/reset-password/?$', $request_path);
 }
 
 /**

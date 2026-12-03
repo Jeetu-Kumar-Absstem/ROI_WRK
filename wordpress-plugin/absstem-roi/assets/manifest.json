@@ -11,12 +11,12 @@
       "node_modules/dompurify/dist/purify.es.mjs",
       "node_modules/canvg/lib/index.es.js"
     ],
-    "file": "index-3d989f8c.js",
+    "file": "index-d69944f8.js",
     "isEntry": true,
     "src": "index.html"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "index.es-aba4f03a.js",
+    "file": "index.es-7fc29f4c.js",
     "imports": [
       "index.html"
     ],
