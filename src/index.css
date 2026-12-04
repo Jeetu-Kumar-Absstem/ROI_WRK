@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@page {
-  size: A4;
-  margin: 12mm;
-}
-
 /* The mount wrapper is the only styling boundary owned by this application. */
 .roi-calculator {
   isolation: isolate;

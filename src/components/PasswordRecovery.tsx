@@ -89,7 +89,9 @@ export default function PasswordRecovery({
       }, 4000);
     };
 
-    void initializeRecoverySession();
+    void initializeRecoverySession().catch(() => {
+      if (mounted) setError('Unable to verify the recovery link. Please request a new one.');
+    });
 
     return () => {
       mounted = false;
@@ -118,31 +120,33 @@ export default function PasswordRecovery({
 
     setLoading(true);
 
-    const { error: updateError } = await supabase.auth.updateUser({
-      password,
-    });
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({
+        password,
+      });
 
-    if (updateError) {
-      setError(updateError.message);
+      if (updateError) {
+        setError(updateError.message);
+        return;
+      }
+
+      setSuccess(
+        'Password updated successfully. Redirecting you back to the calculators...'
+      );
+
+      setPassword('');
+      setConfirmPassword('');
+
+      await supabase.auth.signOut();
+
+      window.setTimeout(() => {
+        window.location.href = getCalculatorBaseUrl();
+      }, 2000);
+    } catch {
+      setError('Unable to update the password right now. Please try again.');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setSuccess(
-      'Password updated successfully. Redirecting you back to the calculators...'
-    );
-
-    setPassword('');
-    setConfirmPassword('');
-
-    await supabase.auth.signOut();
-
-    setLoading(false);
-
-    // Redirect after 2 seconds
-    setTimeout(() => {
-      window.location.href = getCalculatorBaseUrl();
-    }, 2000);
   };
 
   return (

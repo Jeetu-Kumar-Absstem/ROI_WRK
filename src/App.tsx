@@ -40,6 +40,7 @@ type Group = 'new-psa' | 'existing-psa' | null;
 export default function App() {
 
   const [session, setSession] = useState<Session | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [activeGroup, setActiveGroup] = useState<Group>('new-psa');
   const [activeTab, setActiveTab] = useState('psa-vs-liquid');
 
@@ -68,14 +69,22 @@ export default function App() {
             } else {
               window.history.replaceState({}, '', getCalculatorBaseUrl());
             }
+          })
+          .catch(() => {
+            setAuthError('Unable to complete authentication. Please reload the page and try again.');
           });
       }
     }
 
     // -------- NORMAL SESSION --------
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        setSession(session);
+      })
+      .catch(() => {
+        setAuthError('Unable to restore your session. Please reload the page and try again.');
+      });
 
     const {
       data: { subscription },
@@ -90,7 +99,11 @@ export default function App() {
   }, [isRecoveryMode]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      setAuthError('Unable to sign out. Please reload the page and try again.');
+    }
   };
 
   const newPsaTabs = [
@@ -117,6 +130,22 @@ export default function App() {
 
   if (isRecoveryMode) {
     return <PasswordRecovery onCancel={handleRecoveryExit} />;
+  }
+
+  if (authError) {
+    return (
+      <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-center text-rose-800" role="alert">
+        <h1 className="text-lg font-semibold">Authentication is temporarily unavailable.</h1>
+        <p className="mt-2 text-sm">{authError}</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Reload calculator
+        </button>
+      </div>
+    );
   }
 
   if (!session) {

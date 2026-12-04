@@ -1,12 +1,12 @@
 {
-  "buildVersion": "1fb88800812a307c5ce4ff2bd1980d66bfc3b26f",
-  "buildTimestamp": "2026-12-03T00:00:00+05:30",
-  "buildCommand": "VITE_ASSET_BASE_PATH=/wp-content/plugins/absstem-roi/assets/ VITE_APP_BASE_PATH=/calculators/ npm run build",
+  "buildVersion": "stage1.2-2026-12-04",
+  "buildTimestamp": "2026-12-04T00:00:00+05:30",
+  "buildCommand": "VITE_ASSET_BASE_PATH=/wp-content/plugins/absstem-roi/assets/ VITE_APP_BASE_PATH=/calculators/ VITE_WORDPRESS_EMBED=true npm run build -- --outDir wordpress-plugin/absstem-roi/assets",
   "assetBasePath": "/wp-content/plugins/absstem-roi/assets/",
   "applicationBasePath": "/calculators/",
-  "entryJavaScript": "index-d69944f8.js",
-  "entryCss": ["index-fb6fa6d6.css"],
-  "dynamicJavaScript": ["index.es-7fc29f4c.js", "purify.es-2a6231f9.js"],
+  "entryJavaScript": "index-853ad71f.js",
+  "entryCss": ["index-41bd7c35.css"],
+  "dynamicJavaScript": ["index.es-2a7e7a91.js", "purify.es-2a6231f9.js"],
   "requiredDirectories": ["fonts/"],
   "requiredRootAssets": ["absstem_shield_letterhead.jpg", "absstem_shield_letterhead.jpg.png", "letterhead.jpg.jpeg"],
   "environmentAssumptions": [

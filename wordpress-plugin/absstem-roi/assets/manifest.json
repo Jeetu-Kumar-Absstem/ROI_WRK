@@ -1,22 +1,22 @@
 {
   "index.css": {
-    "file": "index-fb6fa6d6.css",
+    "file": "index-41bd7c35.css",
     "src": "index.css"
   },
   "index.html": {
     "css": [
-      "index-fb6fa6d6.css"
+      "index-41bd7c35.css"
     ],
     "dynamicImports": [
       "node_modules/dompurify/dist/purify.es.mjs",
       "node_modules/canvg/lib/index.es.js"
     ],
-    "file": "index-d69944f8.js",
+    "file": "index-853ad71f.js",
     "isEntry": true,
     "src": "index.html"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "index.es-7fc29f4c.js",
+    "file": "index.es-2a7e7a91.js",
     "imports": [
       "index.html"
     ],

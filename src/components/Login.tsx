@@ -111,13 +111,17 @@ const Login = () => {
     setLoading(true);
     resetMessages();
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+      }
+    } catch {
+      setError('Unable to sign in right now. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   const handleForgotPassword = async () => {
@@ -130,19 +134,21 @@ const Login = () => {
 
     setResetLoading(true);
 
-    // ✅ FIX 1: redirectTo points to /calculators/reset-password (Hostinger).
-    // This URL must also be added to the Supabase Auth redirect allowlist.
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: getRecoveryRedirectUrl(),
-    });
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: getRecoveryRedirectUrl(),
+      });
 
-    if (error) {
-      setError(error.message);
-    } else {
-      setSuccess('Password reset email sent. Open the recovery link in your inbox to set a new password.');
+      if (error) {
+        setError(error.message);
+      } else {
+        setSuccess('Password reset email sent. Open the recovery link in your inbox to set a new password.');
+      }
+    } catch {
+      setError('Unable to send a password reset email right now. Please try again.');
+    } finally {
+      setResetLoading(false);
     }
-
-    setResetLoading(false);
   };
 
   const updateSignupField = <K extends keyof SignupForm>(field: K, value: SignupForm[K]) => {
@@ -178,50 +184,50 @@ const Login = () => {
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase.auth.signUp({
-      email: signupForm.email.trim(),
-      password: signupForm.password,
-      options: {
-        data: profilePayload,
-        // ✅ FIX 2: emailRedirectTo tells Supabase where to send the user
-        // after they click the confirmation link in their inbox.
-        emailRedirectTo: getCalculatorBaseUrl(),
-      },
-    });
-
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-      return;
-    }
-
-    if (data.user && data.session) {
-      const { error: profileError } = await supabase.from('profiles').upsert(
-        {
-          id: data.user.id,
-          ...profilePayload,
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: signupForm.email.trim(),
+        password: signupForm.password,
+        options: {
+          data: profilePayload,
+          emailRedirectTo: getCalculatorBaseUrl(),
         },
-        { onConflict: 'id' }
-      );
+      });
 
-      if (profileError) {
-        setError(profileError.message);
-        setLoading(false);
+      if (error) {
+        setError(error.message);
         return;
       }
-    }
 
-    if (!data.session) {
-      setSuccess('Account created. Please verify your email, then sign in to continue.');
-      setEmail(signupForm.email.trim());
-      setPassword('');
-      setSignupForm(defaultSignupForm);
-      setMode('login');
-    } else {
-      setSuccess('Account created successfully. Redirecting you into the calculators...');
-    }
+      if (data.user && data.session) {
+        const { error: profileError } = await supabase.from('profiles').upsert(
+          {
+            id: data.user.id,
+            ...profilePayload,
+          },
+          { onConflict: 'id' }
+        );
 
-    setLoading(false);
+        if (profileError) {
+          setError(profileError.message);
+          return;
+        }
+      }
+
+      if (!data.session) {
+        setSuccess('Account created. Please verify your email, then sign in to continue.');
+        setEmail(signupForm.email.trim());
+        setPassword('');
+        setSignupForm(defaultSignupForm);
+        setMode('login');
+      } else {
+        setSuccess('Account created successfully. Redirecting you into the calculators...');
+      }
+    } catch {
+      setError('Unable to create your account right now. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const renderPasswordToggle = (visible: boolean, onToggle: () => void, label: string) => (

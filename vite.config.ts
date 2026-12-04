@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react';
 // Example WordPress asset build:
 //   $env:VITE_ASSET_BASE_PATH="/wp-content/plugins/absstem-roi/assets/"
 //   $env:VITE_APP_BASE_PATH="/calculators/"
+//   $env:VITE_WORDPRESS_EMBED="true"
 //   npm run build
 //
 // VITE_BASE_PATH remains a compatibility fallback for older build commands.
@@ -22,6 +23,9 @@ export default defineConfig({
   ],
   build: {
     manifest: true,
+    // Keep existing plugin package metadata and public assets when the
+    // WordPress build writes directly into its asset directory.
+    emptyOutDir: process.env.VITE_WORDPRESS_EMBED !== 'true',
     // The plugin asset directory is the Vite base. Keep generated files at
     // that directory's root so BASE_URL also resolves public fonts/images.
     assetsDir: '',
