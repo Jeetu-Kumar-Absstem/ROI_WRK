@@ -3,6 +3,23 @@ import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 import { getCalculatorBaseUrl } from '../utils/authUrls';
 
+const lufgaFontStyle = `
+  @font-face {
+    font-family: 'Lufga';
+    src: url('${import.meta.env.BASE_URL}fonts/Lufga-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Lufga';
+    src: url('${import.meta.env.BASE_URL}fonts/Lufga-SemiBold.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+`;
+
 type PasswordRecoveryProps = {
   onCancel: () => void;
 };
@@ -150,7 +167,8 @@ export default function PasswordRecovery({
   };
 
   return (
-    <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.14),_transparent_34%),linear-gradient(180deg,#f8fbff_0%,#eef4ff_45%,#f8fafc_100%)]">
+    <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.14),_transparent_34%),linear-gradient(180deg,#f8fbff_0%,#eef4ff_45%,#f8fafc_100%)]" style={{ fontFamily: "'Lufga', sans-serif", fontWeight: 400 }}>
+      <style>{lufgaFontStyle}</style>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(148,163,184,0.09)_1px,transparent_1px),linear-gradient(rgba(148,163,184,0.09)_1px,transparent_1px)] bg-[size:38px_38px] opacity-40" />
 
       <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
@@ -262,7 +280,7 @@ export default function PasswordRecovery({
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={loading || !sessionReady}
               >
                 {loading ? 'Updating Password...' : 'Update Password'}

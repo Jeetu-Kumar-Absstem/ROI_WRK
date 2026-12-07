@@ -370,7 +370,7 @@ const Login = () => {
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl bg-blue-600 px-4 py-3 text-center text-sm text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                   style={{ fontFamily: "'Lufga', sans-serif", fontWeight: 600 }}
                   disabled={loading || resetLoading}
                 >

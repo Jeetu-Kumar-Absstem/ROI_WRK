@@ -5,6 +5,47 @@
 /* The mount wrapper is the only styling boundary owned by this application. */
 .roi-calculator {
   isolation: isolate;
+  font-family: 'Lufga', sans-serif;
+  font-weight: 400;
+}
+
+/*
+ * Tailwind Preflight is intentionally disabled for WordPress compatibility.
+ * Establish only the form-control baseline the application needs, and keep
+ * it inside the React boundary so Astra/Elementor controls are unaffected.
+ */
+.roi-calculator button,
+.roi-calculator input,
+.roi-calculator select,
+.roi-calculator textarea {
+  box-sizing: border-box;
+  font: inherit;
+  line-height: inherit;
+}
+
+.roi-calculator button {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  border: 0;
+  color: inherit;
+  border-style: solid;
+}
+
+.roi-calculator input,
+.roi-calculator select,
+.roi-calculator textarea {
+  background-color: transparent;
+  border: 0;
+  color: inherit;
+}
+
+.roi-calculator button:focus-visible,
+.roi-calculator input:focus-visible,
+.roi-calculator select:focus-visible,
+.roi-calculator textarea:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 /* Tailwind's container plugin is disabled because it cannot be selector-scoped. */
