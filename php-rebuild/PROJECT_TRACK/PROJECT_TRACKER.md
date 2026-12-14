@@ -1,7 +1,7 @@
 # ABSSTEM ROI Calculator PHP Rebuild — Project Tracker
 
 Last updated: 2026-12-14
-Current stage: PSA Vs Liquid is complete; PSA Vs Cylinders backend, UI, charts, table and hover implementation are complete and locally verified. Authentication remains intentionally deferred.
+Current stage: PSA Vs Liquid, PSA Vs Cylinders and PSA Vs Any PSA backend/UI/chart/table implementations are complete and locally verified. Authentication remains intentionally deferred.
 
 ## A. Project overview
 
@@ -102,7 +102,7 @@ Recharts renders comparison charts. Report layouts use standard and shield lette
 | Shared flow/compressor matching | TESTED | `js/flow-matching.js` passes 9 golden fixture checks; production catalogs still need to be ported exactly. |
 | PSA Vs Liquid | TESTED | Backend, cards, SVG charts, ten-year table and browser print-to-PDF action are wired; default case matches the reference values (394.92 Nm³/hr, 433 Nm³/hr PSA flow, 75 kW compressor, ₹301,753 monthly PSA cost). |
 | PSA Vs Cylinders | TESTED | `includes/cylinder-calculation.php`, `api/calculate-cylinders.php`, browser module, cost cards, dual-axis charts, ROI chart, hover tooltips and ten-year table are wired; default values match the React reference. |
-| PSA vs Any PSA | IN PROGRESS | PHP view and system inputs implemented; port `calculateResults` and model/catalog behavior next. |
+| PSA vs Any PSA | TESTED | `includes/any-psa-calculation.php`, `api/calculate-any-psa.php`, flow/purity/model selection, automatic compressor matching, cost cards, cumulative cost/power/annual-cost charts, hover interactions and ten-year table are wired; blank-flow and selected-flow states verified. |
 | PSA vs PSA + Deoxo | IN PROGRESS | PHP view and PSA/Deoxo inputs implemented; port `calculateDeoxoComparisonResults` and exact data next. |
 | Existing PSA / CMC Calculator 1 | IN PROGRESS | PHP maintenance view and CMC 1 inputs implemented; port formula/report next. |
 | Existing PSA / CMC Calculator 2 | IN PROGRESS | PHP maintenance view and CMC 2 inputs implemented; port formula/report next. |
@@ -219,6 +219,25 @@ PHP Stage 5 PSA Vs Cylinders checks completed 2026-12-14:
 - Tested default reference values through the local API: 2.92 m³/hr required flow, 14 m³/hr PSA flow, 4 kW compressor, ₹38,40,000 annual cylinder cost, ₹3,81,624 annual PSA cost and Year 1 cumulative cash flow of -₹15,41,624 after investment.
 - PHP and JavaScript syntax checks passed; browser tab switching and rendered result cards/charts/table were verified with no console errors.
 
+PHP Stage 6 PSA Vs Any PSA checks completed 2026-12-14:
+
+- Added `includes/any-psa-calculation.php` and `api/calculate-any-psa.php` following the audited `calculateResults` formulas: proportional ABSSTEM power, competitor power, annual power costs, ten-year lifecycle costs, annual/total savings and year 0–10 data.
+- Rebuilt the tab with operational parameters, ABSSTEM gas/purity/flow/utilization configuration, competition inputs, cost cards and comparison outputs.
+- Added automatic model-flow option filtering by gas/purity and compressor matching from the selected model air requirement.
+- Preserved the React initial state: no selected ABSSTEM model produces zero result cards. Selecting a model flow populates the ABSSTEM compressor and calculation results.
+- Added cumulative-cost line chart, total-input-power bar chart and annual-power-cost pie chart, with hover/focus tooltips and scoped SVG rendering.
+- Tested blank-flow and selected-flow browser states; cards, charts and ten-year rows rendered with no browser console errors.
+
+PHP Stage 7 PSA Vs PSA + Deoxo checks completed 2026-12-14:
+
+- Added `includes/deoxo-calculation.php` and `api/calculate-deoxo.php` with the audited React formulas for PSA and PSA + Deoxo lifecycle comparison, including hydrogen/ammonia consumables, water, dryer/cracker power, savings, payback and year 0–10 projections.
+- Rebuilt the Deoxo tab with operational inputs, two model configuration panels, reagent and utility inputs, model specification areas, result cards, savings analysis, cumulative cost chart, input-power chart, hover tooltips and ten-year table.
+- Added the missing 99.999% nitrogen model rows required by the Deoxo tab while preserving the existing catalog used by the other calculators.
+- Tested the reference case through the live local endpoint: PSA 304 Nm³/hr / 220 kW / 191.65 kW, PSA + Deoxo 307 Nm³/hr / 75 kW / 61.98 kW, annual savings ₹56,64,280, total ten-year savings ₹5,66,42,800 and payback 10.6 months.
+- PHP syntax checks and JavaScript syntax check passed. Authentication remains deferred.
+
+- Corrected the PSA + Deoxo chart presentation after direct comparison with the original React screenshots: restored chart gridlines, axes, labels, scaled rupee values, data-driven points/bars and hover details. The local browser verification showed the same default selectors, cards and reference values.
+
 Reference test fixtures are not yet established. The first implementation test set should include normal and zero/invalid edge cases, single-unit and large-flow multi-unit cases, nitrogen and oxygen, each supported purity, CMC cylinder/liquid modes, and negative/zero savings behavior.
 
 ## I. Decisions and changes
@@ -238,20 +257,22 @@ Reference test fixtures are not yet established. The first implementation test s
 | 2026-12-14 | Reproduce React/Recharts hover behavior in the PHP SVG charts. | `php-rebuild/js/calculators/psa-vs-liquid.js`, `php-rebuild/css/calculators.css` | Recharts supplies bar/line tooltips, active ROI dots and a break-even reference line; static charts were insufficient for parity. |
 | 2026-12-14 | Implement PSA Vs Cylinders as the second working calculator using the audited React cylinder formula and reference layout. | `php-rebuild/includes/cylinder-calculation.php`, `php-rebuild/api/calculate-cylinders.php`, `php-rebuild/views/calculators/psa-vs-cylinders.php`, `php-rebuild/js/calculators/psa-vs-cylinders.js` | Reuse the proven PHP calculator separation while keeping calculation behavior independent from PSA Vs Liquid. |
 | 2026-12-14 | Add a PHP-folder-specific ignore file for local environment values. | `php-rebuild/.gitignore` | The root `.gitignore` already protects `.env`; the nested rule adds a second protection boundary. Existing `php-rebuild/.env` remains local and untracked. |
+| 2026-12-14 | Implement PSA Vs Any PSA with the audited model selection and competitor comparison behavior. | `php-rebuild/includes/any-psa-calculation.php`, `php-rebuild/api/calculate-any-psa.php`, `php-rebuild/views/calculators/psa-vs-any-psa.php`, `php-rebuild/js/calculators/psa-vs-any-psa.js` | Preserve the React blank-model state, automatic compressor matching and lifecycle comparison before moving to Deoxo. |
+| 2026-12-14 | Implement PSA Vs PSA + Deoxo with separate PHP calculation, API, view and JavaScript files. | `php-rebuild/includes/deoxo-calculation.php`, `php-rebuild/api/calculate-deoxo.php`, `php-rebuild/views/calculators/psa-vs-psa-deoxo.php`, `php-rebuild/js/calculators/psa-vs-psa-deoxo.js`, `php-rebuild/css/calculators.css` | Match the supplied Deoxo reference UI and React calculation outputs while keeping tab logic independently maintainable. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 
 ## J. Pending work and next steps
 
-Complete: initial audit, documentation setup, branch verification, PHP Stage 1 scaffold, Stage 2 matching foundation, Stage 3 calculator UI/input structure, PSA Vs Liquid working calculation/chart/table/hover path, and PSA Vs Cylinders working calculation/chart/table/hover path.
+Complete: initial audit, documentation setup, branch verification, PHP Stage 1 scaffold, Stage 2 matching foundation, Stage 3 calculator UI/input structure, PSA Vs Liquid working path, PSA Vs Cylinders working path, PSA Vs Any PSA working path, and PSA Vs PSA + Deoxo working path.
 
-Currently worked on: adding broader parity fixtures for the two completed tabs before implementing PSA vs Any PSA.
+Currently worked on: browser-level visual verification and parity fixtures for the four completed new-PSA tabs.
 
 Remaining: decide PHP embedding contract; port shared catalogs/matchers and calculators; implement UI/reports/auth; map assets; confirm Supabase schema/RLS and redirects; integrate with WordPress safely; run parity and browser tests.
 
 Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS; deployed Edge Function CORS/configuration; whether recovery URL is WordPress-served; whether PHP may use a public Supabase JS client or must proxy selected operations; exact browser/PDF parity acceptance criteria.
 
-Exact next recommended task: add broader PSA Vs Liquid and PSA Vs Cylinders edge-case fixtures, then port/test PSA vs Any PSA. Keep Supabase login/signup deferred until the calculator suite is stable.
+Exact next recommended task: run desktop/mobile visual verification and add Hydrogen/Ammonia parity fixtures for PSA + Deoxo. Keep Supabase login/signup deferred until the calculator suite is stable.
 
 ## K. Instructions for the next AI agent
 

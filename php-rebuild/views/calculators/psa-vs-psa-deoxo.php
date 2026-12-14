@@ -1,36 +1,11 @@
-<?php require_once __DIR__ . '/../../includes/form-fields.php'; ?>
-<section class="roi-php-calculator" data-calculator="psa-vs-psa-deoxo" data-group="new-psa" hidden>
-    <div class="roi-calculator-heading"><div><p class="roi-php-app__eyebrow">New PSA plant</p><h2>PSA Vs PSA + Deoxo</h2><p>Compare standard PSA nitrogen with a Deoxo polishing system.</p></div><span class="roi-calculator-tag">Inputs</span></div>
-    <form class="roi-calculator-form" data-calculator-form>
-        <?php roi_section('Operational parameters'); ?><div class="roi-form-grid">
-            <?php roi_input('flowRequired', 'Required flow', 300, 'Nm³/hr'); ?>
-            <?php roi_input('totalRunningHours', 'Total running hours', 8000, 'hrs/year'); ?>
-            <?php roi_input('powerCostPerUnit', 'Power cost', 9, '₹ / kWh'); ?>
-        </div>
-        <?php roi_section('Standard PSA system'); ?><div class="roi-form-grid">
-            <?php roi_input('psaFlow', 'PSA flow', 300, 'Nm³/hr'); ?>
-            <?php roi_input('psaAirRequirement', 'Required air flow', 330, 'CFM'); ?>
-            <?php roi_input('psaCompressorKW', 'Compressor power', 75, 'kW'); ?>
-            <?php roi_input('psaCompressorAirFlow', 'Compressor air flow', 520, 'CFM'); ?>
-            <?php roi_select('psaUtilizationFactor', 'Utilization factor', '0.9', ['0.8' => '0.80', '0.9' => '0.90', '1' => '1.00']); ?>
-            <?php roi_input('psaPlantCost', 'Plant cost', 5000000, '₹'); ?>
-        </div>
-        <?php roi_section('Deoxo system'); ?><div class="roi-form-grid">
-            <?php roi_input('deoxoFlow', 'Deoxo PSA flow', 300, 'Nm³/hr'); ?>
-            <?php roi_input('deoxoAirRequirement', 'Required air flow', 330, 'CFM'); ?>
-            <?php roi_input('deoxoCompressorKW', 'Compressor power', 75, 'kW'); ?>
-            <?php roi_input('deoxoCompressorAirFlow', 'Compressor air flow', 520, 'CFM'); ?>
-            <?php roi_select('deoxoUtilizationFactor', 'Utilization factor', '0.9', ['0.8' => '0.80', '0.9' => '0.90', '1' => '1.00']); ?>
-            <?php roi_input('deoxoPlantCost', 'Plant cost', 5000000, '₹'); ?>
-            <?php roi_select('reagentType', 'Reagent type', 'hydrogen', ['hydrogen' => 'Hydrogen', 'ammonia' => 'Ammonia']); ?>
-            <?php roi_input('reagentCostPerKg', 'Reagent cost', 100, '₹ / kg'); ?>
-            <?php roi_input('waterCostPerM3', 'Cooling water cost', 2, '₹ / m³'); ?>
-            <?php roi_input('deoxoReagentConsumption', 'Reagent consumption', 0, 'kg/hr'); ?>
-            <?php roi_input('dryerHeaterPower', 'Dryer heater power', 0, 'kW'); ?>
-            <?php roi_input('ammoniaCrackerPower', 'Ammonia cracker power', 0, 'kW'); ?>
-            <?php roi_input('coolingWaterFlow', 'Cooling water flow', 0, 'm³/hr'); ?>
-        </div>
-        <div class="roi-form-actions"><button type="button" class="roi-secondary-button" data-reset-form>Reset inputs</button><button type="button" class="roi-primary-button" data-preview-form>Preview inputs</button></div>
-    </form>
-    <?php roi_result_panel('Deoxo comparison results'); ?>
+<?php $catalog=require __DIR__.'/../../data/gas-catalog.php'; $catalog['nitrogen']=array_merge($catalog['nitrogen'],[['purity'=>99.999,'flow'=>2,'airRequirement'=>11],['purity'=>99.999,'flow'=>3,'airRequirement'=>16],['purity'=>99.999,'flow'=>5,'airRequirement'=>22],['purity'=>99.999,'flow'=>10,'airRequirement'=>45],['purity'=>99.999,'flow'=>20,'airRequirement'=>95],['purity'=>99.999,'flow'=>32,'airRequirement'=>151],['purity'=>99.999,'flow'=>64,'airRequirement'=>302],['purity'=>99.999,'flow'=>128,'airRequirement'=>603],['purity'=>99.999,'flow'=>192,'airRequirement'=>905],['purity'=>99.999,'flow'=>256,'airRequirement'=>1207],['purity'=>99.999,'flow'=>304,'airRequirement'=>1432],['purity'=>99.999,'flow'=>320,'airRequirement'=>1509],['purity'=>99.999,'flow'=>385,'airRequirement'=>1810]]); ?><script>window.ROI_GAS_CATALOG=<?php echo json_encode($catalog, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); ?>;</script>
+<section class="roi-php-calculator roi-deoxo" data-calculator="psa-vs-psa-deoxo" data-group="new-psa" hidden>
+ <div class="roi-calculator-heading"><div><p class="roi-php-app__eyebrow">New PSA plant</p><h2>PSA Vs PSA + Deoxo</h2><p>Compare standalone PSA with high-purity PSA + Deoxo.</p></div><button type="button" class="roi-primary-button" data-deoxo-pdf>⇩ Download PDF</button></div>
+ <form class="roi-deoxo-form" data-calculator-form>
+  <div class="roi-deoxo-inputs"><div class="roi-deoxo-column">
+   <div class="roi-deoxo-panel"><h3>▣ Input Parameters</h3><h4>Operational Parameters</h4><div class="roi-deoxo-grid roi-deoxo-grid-3"><label>Required Flow<input name="flowRequired" type="number" value="300" min="0"><small>Nm³/hr</small></label><label>Power Cost<input name="powerCostPerUnit" type="number" value="9" min="0"><small>₹/kWh</small></label><label>Annual Operating Hours<input name="totalRunningHours" type="number" value="8000" min="0"><small>hrs/year</small></label></div></div>
+   <div class="roi-deoxo-panel roi-deoxo-blue"><h3>Absstem PSA System Configuration</h3><div class="roi-deoxo-grid"><label>Gas Type<select disabled><option>Nitrogen</option></select></label><label>Available Nitrogen Flow<select name="psaFlow"></select><small>auto-selected from required flow</small></label><label>Utilization Factor<select name="psaUtilizationFactor"><option value="0.8">0.80</option><option value="0.9" selected>0.90</option><option value="1">1.00</option></select></label><label>Compressor Selection<select name="psaCompressor"></select></label></div><div class="roi-deoxo-rule"></div><h4>System Data</h4><label>Plant Cost (₹)<input name="psaPlantCost" type="number" value="5000000" min="0"></label><div class="roi-deoxo-specs" data-psa-specs></div></div>
+  </div><div class="roi-deoxo-panel roi-deoxo-green"><h3>Absstem PSA + Deoxo Configuration</h3><div class="roi-deoxo-grid"><label>Gas Type<select disabled><option>Nitrogen</option></select></label><label>Available Nitrogen Flow<select name="deoxoFlow"></select><small>auto-derived from PSA selection</small></label><label>Utilization Factor<select name="deoxoUtilizationFactor"><option value="0.8">0.80</option><option value="0.9" selected>0.90</option><option value="1">1.00</option></select></label><label>Compressor Selection<select name="deoxoCompressor"></select></label></div><div class="roi-deoxo-rule"></div><h4>Deoxo Data</h4><div class="roi-deoxo-grid"><label>Hydrogen / Ammonia<select name="reagentType"><option value="hydrogen">Hydrogen</option><option value="ammonia">Ammonia</option></select></label><label>Reagent Cost (₹/kg)<input name="reagentCostPerKg" type="number" value="100" min="0"></label><label>Water Cost (₹/m³)<input name="waterCostPerM3" type="number" value="2" min="0"></label><label>Deoxo Flow<select name="selectedDeoxoFlow"></select><small>auto-derived from PSA selection</small></label></div><div class="roi-deoxo-specs" data-deoxo-specs></div><div class="roi-deoxo-rule"></div><h4>System Data</h4><label>Plant Cost (₹)<input name="deoxoPlantCost" type="number" value="5000000" min="0"></label></div></div>
+  <div class="roi-deoxo-results" data-deoxo-results><div class="roi-empty-state">Select or change inputs to calculate the comparison.</div></div>
+ </form>
 </section>

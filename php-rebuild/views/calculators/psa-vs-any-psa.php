@@ -1,28 +1,25 @@
-<?php require_once __DIR__ . '/../../includes/form-fields.php'; ?>
+<?php
+require_once __DIR__ . '/../../includes/form-fields.php';
+$anyPsaCatalog = require __DIR__ . '/../../data/gas-catalog.php';
+?>
 <section class="roi-php-calculator" data-calculator="psa-vs-any-psa" data-group="new-psa" hidden>
-    <div class="roi-calculator-heading"><div><p class="roi-php-app__eyebrow">New PSA plant</p><h2>PSA Vs Any PSA</h2><p>Compare an ABSSTEM PSA system with another PSA system.</p></div><span class="roi-calculator-tag">Inputs</span></div>
-    <form class="roi-calculator-form" data-calculator-form>
-        <?php roi_section('Operating parameters'); ?><div class="roi-form-grid">
-            <?php roi_select('gasType', 'Gas type', 'nitrogen', ['nitrogen' => 'Nitrogen', 'oxygen' => 'Oxygen']); ?>
-            <?php roi_input('flowRequired', 'Required flow', 300, 'Nm³/hr'); ?>
-            <?php roi_input('totalRunningHours', 'Total running hours', 8000, 'hrs/year'); ?>
-            <?php roi_input('powerCostPerUnit', 'Power cost', 9, '₹ / kWh'); ?>
+    <div class="roi-calculator-heading"><div><p class="roi-php-app__eyebrow">New PSA plant</p><h2>PSA Vs Any PSA</h2><p>Compare the ABSSTEM PSA system with a competing PSA system.</p></div><button type="button" class="roi-primary-button roi-download-button" data-download-pdf>↓ Download PDF</button></div>
+    <form class="roi-calculator-form roi-any-psa-form" data-calculator-form>
+        <div class="roi-any-psa-layout">
+            <aside class="roi-any-psa-input-column">
+                <?php roi_section('Input parameters'); ?>
+                <div class="roi-any-psa-subpanel roi-any-psa-subpanel--neutral"><h3>Operational parameters</h3><div class="roi-any-psa-three-fields"><?php roi_input('flowRequired','Required flow',300,'Nm³/hr'); ?><?php roi_input('powerCostPerUnit','Power cost',9,'₹/kWh'); ?><?php roi_input('totalRunningHours','Annual operating hours',8000,'hrs/year'); ?></div></div>
+                <div class="roi-any-psa-subpanel roi-any-psa-subpanel--blue"><h3>Absstem system configuration</h3><div class="roi-any-psa-two-fields"><?php roi_select('gasType','Gas type','nitrogen',['nitrogen'=>'Nitrogen','oxygen'=>'Oxygen']); ?><?php roi_select('absstemPurity','Required purity','99.9',['95'=>'95%','97'=>'97%','98'=>'98%','99'=>'99%','99.5'=>'99.5%','99.9'=>'99.9%','99.99'=>'99.99%']); ?><?php roi_select('absstemFlow','Available flow','',[''=>'Select Flow']); ?><?php roi_select('absstemUtilization','Utilization factor','0.9',['0.8'=>'0.80','0.85'=>'0.85','0.9'=>'0.90','0.95'=>'0.95','1'=>'1.00','1.1'=>'1.10']); ?></div><div class="roi-any-psa-derived"><span>Compressor power: <strong data-any-derived="compressor-kw">— kW</strong></span><span>Air requirement: <strong data-any-derived="air-requirement">— CFM</strong></span></div><?php roi_input('absstemPlantCost','Absstem plant cost (₹)',5000000,''); ?><input type="hidden" name="absstemAirRequirement" data-input value="0"><input type="hidden" name="absstemCompressorKW" data-input value="0"><input type="hidden" name="absstemCompressorAirFlow" data-input value="0"></div>
+                <div class="roi-any-psa-subpanel roi-any-psa-subpanel--orange"><h3>Competition system data</h3><?php roi_input('competitionFlow','Available flow',293,'Nm³/hr'); ?><?php roi_input('competitionCompressorKW','Compressor power',175,'kW'); ?><?php roi_select('competitionUtilization','Utilization factor','1',['0.8'=>'0.80','0.85'=>'0.85','0.9'=>'0.90','0.95'=>'0.95','1'=>'1.00','1.1'=>'1.10']); ?><?php roi_input('competitionPlantCost','Plant cost (₹)',5000000,''); ?></div>
+                <div class="roi-form-actions"><button type="button" class="roi-secondary-button" data-reset-form>Reset</button><button type="button" class="roi-primary-button" data-preview-form>Preview</button></div>
+            </aside>
+            <div class="roi-any-psa-results-column">
+                <div class="roi-any-psa-cost-grid"><section class="roi-any-psa-card roi-any-psa-card--blue"><h3>Absstem System Costs</h3><div class="roi-cost-list"><div><span>Model:</span><strong data-any-result="absstem-model">—</strong></div><div><span>Compressor:</span><strong data-any-result="absstem-compressor">—</strong></div><div><span>Gas Supply:</span><strong data-any-result="absstem-flow">0.00 Nm³/hr</strong></div><div><span>Compressor KW:</span><strong data-any-result="absstem-kw">0.00 kW</strong></div><div><span>Total Input Power:</span><strong data-any-result="absstem-power">0.00 kW</strong></div><div><span>Specific Power:</span><strong data-any-result="absstem-specific">0.000 kW/Nm³</strong></div><div><span>Utilization Factor:</span><strong data-any-result="absstem-utilization">0.00</strong></div><div><span>Annual Power Cost:</span><strong data-any-result="absstem-annual-power">₹0/-</strong></div><div class="roi-cost-total"><span>10 Year Cost:</span><strong data-any-result="absstem-ten-year">₹0/-</strong></div></div></section><section class="roi-any-psa-card roi-any-psa-card--green"><h3>Competition System Costs</h3><div class="roi-cost-list"><div><span>Gas Supply:</span><strong data-any-result="competition-flow">0.00 Nm³/hr</strong></div><div><span>Compressor KW:</span><strong data-any-result="competition-kw">0.00 kW</strong></div><div><span>Total Input Power:</span><strong data-any-result="competition-power">0.00 kW</strong></div><div><span>Specific Power:</span><strong data-any-result="competition-specific">0.000 kW/Nm³</strong></div><div><span>Utilization Factor:</span><strong data-any-result="competition-utilization">0.00</strong></div><div><span>Annual Power Cost:</span><strong data-any-result="competition-annual-power">₹0/-</strong></div><div class="roi-cost-total"><span>10 Year Cost:</span><strong data-any-result="competition-ten-year">₹0/-</strong></div></div></section></div>
+                <div class="roi-any-psa-chart-grid"><section class="roi-liquid-chart-card"><h3>10-Year Cumulative Cost Projection</h3><div class="roi-chart-wrap"><svg data-chart="any-psa-cost" viewBox="0 0 460 220" role="img" aria-label="Ten-year cost comparison"></svg></div><div class="roi-chart-legend"><span class="is-green">Absstem</span><span class="is-blue">Competition</span></div></section><section class="roi-liquid-chart-card"><h3>Total Input Power Comparison (kW)</h3><div class="roi-chart-wrap"><svg data-chart="any-psa-power" viewBox="0 0 460 220" role="img" aria-label="Total input power comparison"></svg></div><div class="roi-chart-legend"><span class="is-green">Absstem</span><span class="is-blue">Competition</span></div></section></div>
+                <div class="roi-any-psa-chart-grid"><section class="roi-liquid-chart-card"><h3>Annual Power Cost Comparison</h3><div class="roi-chart-wrap"><svg data-chart="any-psa-cost-pie" viewBox="0 0 460 220" role="img" aria-label="Annual power cost comparison"></svg></div><div class="roi-chart-legend"><span class="is-green">Absstem</span><span class="is-blue">Competition</span></div></section></div>
+                <section class="roi-liquid-table-card"><h3>10-Year Cumulative Savings</h3><div class="roi-table-scroll"><table><thead><tr><th>Year</th><th>Competition System Cost</th><th>Absstem System Cost</th><th>Savings</th></tr></thead><tbody><?php for($year=1;$year<=10;$year++): ?><tr data-any-year="<?= $year ?>"><td>Year <?= $year ?></td><td data-any-competition>—</td><td data-any-absstem>—</td><td class="is-green" data-any-savings>—</td></tr><?php endfor; ?></tbody></table></div></section>
+            </div>
         </div>
-        <?php roi_section('ABSSTEM PSA system'); ?><div class="roi-form-grid">
-            <?php roi_input('absstemPlantFlow', 'PSA plant flow', 300, 'Nm³/hr'); ?>
-            <?php roi_input('absstemAirRequirement', 'Required air flow', 330, 'CFM'); ?>
-            <?php roi_input('absstemCompressorKW', 'Compressor power', 75, 'kW'); ?>
-            <?php roi_input('absstemCompressorAirFlow', 'Compressor air flow', 520, 'CFM'); ?>
-            <?php roi_select('absstemUtilization', 'Utilization factor', '0.9', ['0.8' => '0.80', '0.9' => '0.90', '1' => '1.00']); ?>
-            <?php roi_input('absstemPlantCost', 'Plant cost', 5000000, '₹'); ?>
-        </div>
-        <?php roi_section('Competing PSA system'); ?><div class="roi-form-grid">
-            <?php roi_input('competitionFlow', 'Competition flow', 100, 'Nm³/hr'); ?>
-            <?php roi_input('competitionCompressorKW', 'Compressor power', 75, 'kW'); ?>
-            <?php roi_select('competitionUtilization', 'Utilization factor', '1', ['0.8' => '0.80', '0.9' => '0.90', '1' => '1.00']); ?>
-            <?php roi_input('competitionPlantCost', 'Plant cost', 5000000, '₹'); ?>
-        </div>
-        <div class="roi-form-actions"><button type="button" class="roi-secondary-button" data-reset-form>Reset inputs</button><button type="button" class="roi-primary-button" data-preview-form>Preview inputs</button></div>
     </form>
-    <?php roi_result_panel('Comparison results'); ?>
 </section>
+<script type="application/json" data-any-psa-catalog><?= htmlspecialchars(json_encode(['nitrogen'=>$anyPsaCatalog['nitrogen'],'oxygen'=>$anyPsaCatalog['oxygen'],'compressors'=>$anyPsaCatalog['compressors']], JSON_THROW_ON_ERROR), ENT_NOQUOTES, 'UTF-8') ?></script>
