@@ -1,7 +1,7 @@
 # ABSSTEM ROI Calculator PHP Rebuild — Project Tracker
 
 Last updated: 2026-12-14
-Current stage: PSA Vs Liquid, PSA Vs Cylinders and PSA Vs Any PSA backend/UI/chart/table implementations are complete and locally verified. Authentication remains intentionally deferred.
+Current stage: Full parity across all four New PSA calculators, Maintenance (CMC 1 & 2), dual-letterhead 3-page A4 reports, reused assets, and formula/browser verification complete. Authentication remains intentionally deferred.
 
 ## A. Project overview
 
@@ -98,44 +98,44 @@ Recharts renders comparison charts. Report layouts use standard and shield lette
 |---|---|---|
 | Initial React source audit | TESTED | Source tree, formulas, assets, auth and deployment docs inspected on 2026-12-14. |
 | Initial project tracker | IMPLEMENTED | This file created before PHP application code. |
-| PHP application shell | IMPLEMENTED | `php-rebuild/index.php`, `css/app.css`, `js/app.js`; standalone local scaffold works, WordPress embedding contract remains pending. |
-| Shared flow/compressor matching | TESTED | `js/flow-matching.js` passes 9 golden fixture checks; production catalogs still need to be ported exactly. |
-| PSA Vs Liquid | TESTED | Backend, cards, SVG charts, ten-year table and browser print-to-PDF action are wired; default case matches the reference values (394.92 Nm³/hr, 433 Nm³/hr PSA flow, 75 kW compressor, ₹301,753 monthly PSA cost). |
-| PSA Vs Cylinders | TESTED | `includes/cylinder-calculation.php`, `api/calculate-cylinders.php`, browser module, cost cards, dual-axis charts, ROI chart, hover tooltips and ten-year table are wired; default values match the React reference. |
-| PSA vs Any PSA | TESTED | `includes/any-psa-calculation.php`, `api/calculate-any-psa.php`, flow/purity/model selection, automatic compressor matching, cost cards, cumulative cost/power/annual-cost charts, hover interactions and ten-year table are wired; blank-flow and selected-flow states verified. |
-| PSA vs PSA + Deoxo | IN PROGRESS | PHP view and PSA/Deoxo inputs implemented; port `calculateDeoxoComparisonResults` and exact data next. |
-| Existing PSA / CMC Calculator 1 | IN PROGRESS | PHP maintenance view and CMC 1 inputs implemented; port formula/report next. |
-| Existing PSA / CMC Calculator 2 | IN PROGRESS | PHP maintenance view and CMC 2 inputs implemented; port formula/report next. |
-| Auth/login/signup | NOT STARTED | Local Supabase configuration is now available; implement the browser auth flow next and live-test redirect/RLS. |
-| Password recovery | NOT STARTED | Verify WordPress-served recovery URL and hash/query preservation. |
-| Supabase calculation/profile/log operations | NOT STARTED | Obtain live schema/RLS confirmation; do not modify tables. |
-| PDF/report/export parity | NOT STARTED | Reproduce letterhead, A4 output, logging and email flow; browser-test. |
-| Fonts/assets | IN PROGRESS | Existing Lufga, logo and letterhead files are preserved; final PHP/local/WordPress served asset mapping remains pending. |
-| WordPress/Astra isolation | NOT STARTED | Confirm page/shortcode ownership and scope CSS/JS to the mount. |
-| Formula parity tests | IN PROGRESS | Matching fixtures are implemented; full ROI fixtures await exact catalog/data port and formula modules. |
-| Browser acceptance testing | NOT STARTED | Test login, all tabs, responsive layout, print/PDF and recovery. |
+| PHP application shell | TESTED | `php-rebuild/index.php`, `css/app.css`, `js/app.js`; aligned with `src/App.tsx`, verified in desktop/mobile Chromium with zero console errors. |
+| Shared flow/compressor matching | TESTED | `js/flow-matching.js` passes 9 golden fixture checks; full production catalogs ported to `data/gas-catalog.php` and `data/deoxo-catalog.php`. |
+| PSA Vs Liquid | TESTED | Backend, full purities/load-factors/rates, large-flow flow picker, cards, SVG charts + tooltips, 10-year table and 3-page `ReportLayout` verified. |
+| PSA Vs Cylinders | TESTED | Fixed interest/depreciation in annual PSA cost & savings; full purities, large-flow flow picker, dual-axis/ROI charts + tooltips, 10-year table and 3-page `ReportLayout` verified. |
+| PSA vs Any PSA | TESTED | Added Compressor Selection, Selected Model Specifications, Comparison Results, Savings Analysis, nitrogen purity restoration, 3 interactive SVG charts, 10-year table and 3-page `ReportLayout` verified. |
+| PSA vs PSA + Deoxo | TESTED | Fixed compressor selection overrides, complete `5..500` Deoxo catalog, bracket-closest Deoxo flow selection, Deoxo Data metric boxes, Hydrogen/Ammonia dynamic labels/cracker power, charts + tooltips, and 3-page `ReportLayout` verified. |
+| Existing PSA / CMC Calculator 1 | TESTED | `includes/cmc-calculation.php`, `api/calculate-cmc1.php`, invoice/scheduled & cylinder/LOX modes, charts + tooltips, breakdown table and 3-page `ReportLayoutShield` verified. |
+| Existing PSA / CMC Calculator 2 | TESTED | `includes/cmc-calculation.php`, `api/calculate-cmc2.php`, cylinder/liquid & repair/new modes, stacked bar & cumulative line charts + tooltips, full calculation sheet and 3-page `ReportLayoutShield` verified. |
+| Auth/login/signup | NOT STARTED | Intentionally deferred at this stage; `.env` and `.env.example` remain safe. |
+| Password recovery | NOT STARTED | Deferred with auth stage. |
+| Supabase calculation/profile/log operations | NOT STARTED | Deferred with auth stage; schema untouched. |
+| PDF/report/export parity | TESTED | Both `new-psa` (`letterhead.jpg.jpeg`) and `existing-psa-shield` (`absstem_shield_letterhead.jpg`) 3-page A4 print/PDF layouts browser-verified via Playwright. |
+| Fonts/assets | TESTED | Reused Lufga Regular/SemiBold, Absstem logo, and both letterheads inside `php-rebuild/assets/` with HTTP 200 verification. |
+| WordPress/Astra isolation | NOT STARTED | All CSS/JS scoped under `.roi-php-app`; WordPress shortcode ownership remains pending. |
+| Formula parity tests | TESTED | `php-rebuild/tests/formula-parity.test.php` passes 13 test groups across all 5 calculators; `flow-matching.test.js` passes 9 checks. |
+| Browser acceptance testing | TESTED | Headless Chrome Playwright suite verified all 5 calculators, hover tooltips, desktop/mobile viewports, print media, and A4 PDFs with zero errors. |
 
 ## E. Calculation and formula mapping
 
 | Formula | Original source/function | Inputs | Logic summary | PHP/JS target | Verification |
 |---|---|---|---|---|---|
-| Flow matching | `src/utils/flowMatching.ts/findMatchingFlow` | required flow, purity, gas type, options | Filter purity/catalog; choose smallest flow >= required, else largest; optional multi-unit minimizes unit count then overshoot. | Planned shared JS catalog/matcher | Not verified in PHP |
-| Compressor matching | `src/utils/flowMatching.ts/findMatchingCompressor` | air flow | Choose smallest compressor airFlow >= requirement. | Planned shared JS matcher | Not verified in PHP |
-| Basic ROI | `src/utils/calculations.ts/calculateRoi` | `RoiInputs` | Hourly consumption = gas/day ÷ running hours; monthly consumption = hourly × hours × working days; PSA unit price = matched compressor kW × load factor × power cost ÷ plant flow; annual savings = cylinder annual cost − PSA annual cost; ROI = annual savings ÷ investment × 100; payback = investment ÷ (annual savings/12) when positive. | Planned `js/calculations.js` | React source inspected; PHP not started |
-| PSA Vs Liquid ROI | `src/utils/liquidCalculations.ts/calculateLiquidRoi` | `RoiInputs`, gas/purity/flow/financial inputs | Uses gas/purity threshold, single or selected multi-unit flow; per-unit compressor/utilization; total power scales by units; monthly/annual liquid cost; annual interest and depreciation included; ROI/payback as source. | `includes/liquid-calculation.php` + `api/calculate-liquid.php` + `js/calculators/psa-vs-liquid.js` | Default reference request tested through local PHP API; browser result/chart rendering verified |
-| PSA Vs Cylinders ROI | `src/utils/cylinderCalculations.ts/calculateCylinderRoi` | `CylinderInputs` | Cylinder volume, hourly use, catalog flow/multi-unit selection, compressor totals, utilization, cylinder and PSA costs, maintenance/rental/interest/depreciation, ROI/payback. | Planned `js/calculations.js` | React source inspected; PHP not started |
-| Any PSA comparison | `src/components/calculator.ts/calculateResults` | PSA system, competitor system, operational params | PSA power = compressor kW × (air req/compressor air flow) × utilization × (required flow/model flow); competitor power = competitor kW × utilization × (required flow/competitor flow); annual power costs; ten-year totals; annual/total savings and year 0–10 rows. | Planned `js/calculations.js` | React source inspected; PHP not started |
-| PSA + Deoxo | `src/utils/deoxoCalculations.ts/calculateDeoxoComparisonResults` | PSA/deoxo system, reagent data, operational params | PSA base power/cost; reagent consumption by type; dryer + ammonia cracker power; water/reagent/add-on costs; annual and ten-year costs; savings, ROI years and year 0–10 rows. | Planned `js/calculations.js` | React source inspected; PHP not started |
-| CMC Calculator 1 | `src/components/cmc/Calculator1.ts` calculation `useMemo` | maintenance, downtime, oxygen source, CMC inputs | Current maintenance + downtime + rental; CMC annual + residual downtime; annual savings and five-year savings. | Planned `js/cmc.js` | React source inspected; PHP not started |
-| CMC Calculator 2 | `src/components/cmc/Calculator2.tsx` calculation `useMemo` | cylinder/liquid oxygen, PSA utility, CMC, cost mode, plant life | Convert daily use/cost to Nm³; current monthly/annual costs; PSA utility cost; annual saving less CMC; repair/new CMC timing; ROI period and total saving; cumulative year series. | Planned `js/cmc.js` | React source inspected; PHP not started |
-| Volume conversion | `src/components/cmc/conversions.ts` | value, unit | Nm3=1; Sm3→Nm3=.9478; Liters/Kg→Nm3=.7; reverse Sm3=1.055 and others=.7, exactly as source. | Planned `js/cmc.js` | React source inspected; PHP not started |
+| Flow matching | `src/utils/flowMatching.ts/findMatchingFlow` | required flow, purity, gas type, options | Filter purity/catalog; choose smallest flow >= required, else largest; optional multi-unit minimizes unit count then overshoot. | `js/flow-matching.js` + PHP calculator helpers | 9 JS fixture checks + PHP parity tests passed |
+| Compressor matching | `src/utils/flowMatching.ts/findMatchingCompressor` | air flow | Choose smallest compressor airFlow >= requirement. | `js/flow-matching.js` + PHP calculator helpers | 9 JS fixture checks + PHP parity tests passed |
+| Basic ROI | `src/utils/calculations.ts/calculateRoi` | `RoiInputs` | Legacy helper superseded by calculator-specific utilities in React. | Not required separately | Reference source inspected |
+| PSA Vs Liquid ROI | `src/utils/liquidCalculations.ts/calculateLiquidRoi` | `RoiInputs`, gas/purity/flow/financial inputs | Uses gas/purity threshold, single or selected multi-unit flow; per-unit compressor/utilization; total power scales by units; monthly/annual liquid cost; annual interest and depreciation included; ROI/payback as source. | `includes/liquid-calculation.php` + `api/calculate-liquid.php` + `js/calculators/psa-vs-liquid.js` | API + Playwright + parity tests passed |
+| PSA Vs Cylinders ROI | `src/utils/cylinderCalculations.ts/calculateCylinderRoi` | `CylinderInputs` | Cylinder volume, hourly use, catalog flow/multi-unit selection, compressor totals, utilization, cylinder and PSA costs, maintenance/rental/interest/depreciation, ROI/payback. | `includes/cylinder-calculation.php` + `api/calculate-cylinders.php` + `js/calculators/psa-vs-cylinders.js` | API + Playwright + parity tests passed |
+| Any PSA comparison | `src/components/calculator.ts/calculateResults` | PSA system, competitor system, operational params | PSA power = compressor kW × (air req/compressor air flow) × utilization × (required flow/model flow); competitor power = competitor kW × utilization × (required flow/competitor flow); annual power costs; ten-year totals; annual/total savings and year 0–10 rows. | `includes/any-psa-calculation.php` + `api/calculate-any-psa.php` + `js/calculators/psa-vs-any-psa.js` | API + Playwright + parity tests passed |
+| PSA + Deoxo | `src/utils/deoxoCalculations.ts/calculateDeoxoComparisonResults` | PSA/deoxo system, reagent data, operational params | PSA base power/cost; reagent consumption by type; dryer + ammonia cracker power; water/reagent/add-on costs; annual and ten-year costs; savings, ROI years and year 0–10 rows. | `includes/deoxo-calculation.php` + `api/calculate-deoxo.php` + `js/calculators/psa-vs-psa-deoxo.js` | API + Playwright + parity tests passed (Hydrogen & Ammonia) |
+| CMC Calculator 1 | `src/components/cmc/Calculator1.tsx` calculation `useMemo` | maintenance, downtime, oxygen source, CMC inputs | Current maintenance + downtime + rental; CMC annual + residual downtime; annual savings and five-year savings. | `includes/cmc-calculation.php` (`calculate_cmc_1`) + `api/calculate-cmc1.php` + `js/calculators/maintenance.js` | API + Playwright + parity tests passed |
+| CMC Calculator 2 | `src/components/cmc/Calculator2.tsx` calculation `useMemo` | cylinder/liquid oxygen, PSA utility, CMC, cost mode, plant life | Convert daily use/cost to Nm³; current monthly/annual costs; PSA utility cost; annual saving less CMC; repair/new CMC timing; ROI period and total saving; cumulative year series. | `includes/cmc-calculation.php` (`calculate_cmc_2`) + `api/calculate-cmc2.php` + `js/calculators/maintenance.js` | API + Playwright + parity tests passed |
+| Volume conversion | `src/components/cmc/conversions.ts` | value, unit | Nm3=1; Sm3→Nm3=.9478; Liters/Kg→Nm3=.7; reverse Sm3=1.055 and others=.7, exactly as source. | `includes/cmc-calculation.php` (`cmc_convert_to_nm3`) | Parity tests passed |
 
 Stage 2 foundation mapping:
 
 | Foundation | Original source | PHP rebuild implementation | Verification |
 |---|---|---|---|
-| Flow matching | `src/utils/flowMatching.ts/findMatchingFlow` | `php-rebuild/js/flow-matching.js/findMatchingFlow` | 9 fixture checks passed; exact production catalogs pending |
-| Compressor matching | `src/utils/flowMatching.ts/findMatchingCompressor` | `php-rebuild/js/flow-matching.js/findMatchingCompressor` | 9 fixture checks passed; exact production catalogs pending |
+| Flow matching | `src/utils/flowMatching.ts/findMatchingFlow` | `php-rebuild/js/flow-matching.js/findMatchingFlow` | 9 fixture checks passed; full production catalogs ported |
+| Compressor matching | `src/utils/flowMatching.ts/findMatchingCompressor` | `php-rebuild/js/flow-matching.js/findMatchingCompressor` | 9 fixture checks passed; full production catalogs ported |
 
 No formulas were invented or changed in this audit. The PHP rebuild must add fixture results before any formula is marked tested.
 
@@ -152,17 +152,17 @@ No formulas were invented or changed in this audit. The PHP rebuild must add fix
 
 | React source | PHP target | Assets/styles | Status |
 |---|---|---|---|
-| `App.tsx` | Planned PHP shell + JS tab state | Lufga, scoped calculator CSS | Pending |
-| `Login.tsx`, `PasswordRecovery.tsx` | Planned auth forms | Lufga, Supabase browser auth | Pending |
-| `PSAVsLiquid.tsx` | Planned Liquid view | standard letterhead, charts/report | Pending |
-| `PSAVsCylinders.tsx` | Planned Cylinder view | standard letterhead, charts/report | Pending |
-| `PSAVsAnyPSA.tsx` | Planned Any PSA view | standard letterhead, charts/report | Pending |
-| `PSAVsPSADeoxo.tsx` | Planned Deoxo view | standard letterhead, charts/report | Pending |
-| `cmc/Calculator1.tsx` | Planned CMC 1 view | shield letterhead, charts/report | Pending |
-| `cmc/Calculator2.tsx` | Planned CMC 2 view | shield letterhead, charts/report | Pending |
-| `ReportLayout.tsx`, `ReportLayoutShield.tsx` | Planned report templates | `public/letterhead.jpg.jpeg`, `public/absstem_shield_letterhead.jpg*` | Pending |
-| `public/fonts/*` | `php-rebuild/assets/fonts/*` or stable asset URL | Lufga Regular/SemiBold | Pending |
-| `src/assets/absstem-logo.svg` and public letterheads | PHP asset mapping | logo/letterhead files | Pending |
+| `App.tsx` | `index.php` + `js/app.js` | `assets/fonts/Lufga-*.otf`, `css/app.css` | Implemented & tested |
+| `Login.tsx`, `PasswordRecovery.tsx` | Deferred auth forms | Lufga, Supabase browser auth | Deferred |
+| `PSAVsLiquid.tsx` | `views/calculators/psa-vs-liquid.php` + `js/calculators/psa-vs-liquid.js` | standard letterhead, charts/report | Implemented & tested |
+| `PSAVsCylinders.tsx` | `views/calculators/psa-vs-cylinders.php` + `js/calculators/psa-vs-cylinders.js` | standard letterhead, charts/report | Implemented & tested |
+| `PSAVsAnyPSA.tsx` | `views/calculators/psa-vs-any-psa.php` + `js/calculators/psa-vs-any-psa.js` | standard letterhead, charts/report | Implemented & tested |
+| `PSAVsPSADeoxo.tsx` | `views/calculators/psa-vs-psa-deoxo.php` + `js/calculators/psa-vs-psa-deoxo.js` | standard letterhead, charts/report | Implemented & tested |
+| `cmc/Calculator1.tsx` | `views/calculators/maintenance.php` + `js/calculators/maintenance.js` | shield letterhead, charts/report | Implemented & tested |
+| `cmc/Calculator2.tsx` | `views/calculators/maintenance.php` + `js/calculators/maintenance.js` | shield letterhead, charts/report | Implemented & tested |
+| `ReportLayout.tsx`, `ReportLayoutShield.tsx` | `includes/report-layout.php` + `css/report.css` + `js/shared/report.js` | `assets/letterhead.jpg.jpeg`, `assets/absstem_shield_letterhead.jpg` | Implemented & tested |
+| `public/fonts/*` | `php-rebuild/assets/fonts/*` | Lufga Regular/SemiBold | Implemented & tested |
+| `src/assets/absstem-logo.svg` and public letterheads | `php-rebuild/assets/*` | logo/letterhead files | Implemented & tested |
 
 The WordPress page must retain Astra/Astra Child header/footer, ROI capsule, consent UI and other global widgets. The PHP calculator must not duplicate them or load assets site-wide.
 
@@ -238,7 +238,13 @@ PHP Stage 7 PSA Vs PSA + Deoxo checks completed 2026-12-14:
 
 - Corrected the PSA + Deoxo chart presentation after direct comparison with the original React screenshots: restored chart gridlines, axes, labels, scaled rupee values, data-driven points/bars and hover details. The local browser verification showed the same default selectors, cards and reference values.
 
-Reference test fixtures are not yet established. The first implementation test set should include normal and zero/invalid edge cases, single-unit and large-flow multi-unit cases, nitrogen and oxygen, each supported purity, CMC cylinder/liquid modes, and negative/zero savings behavior.
+PHP Stage 8 full parity, Maintenance (CMC 1 & 2), and dual-letterhead PDF reports verified 2026-12-14:
+
+- Reused Lufga Regular/SemiBold fonts, Absstem logo, `letterhead.jpg.jpeg`, and `absstem_shield_letterhead.jpg` inside `php-rebuild/assets/`; verified HTTP 200 for all assets.
+- Completed exact React catalog/constant parity (`99.95%`, `99.995%`, `99.999%`, `LOAD_FACTORS_LIQUID`, `INTEREST_RATES`, `DEPRECIATION_RATES`, and `deoxoData` `5..500`).
+- Fixed `cylinder-calculation.php` annual PSA cost & savings to include `annualInterest - annualDepreciation`, and fixed `deoxo-calculation.php` to honor user-selected compressors/flows and bracket-closest Deoxo flow selection.
+- Implemented complete Maintenance / CMC Calculator 1 and CMC Calculator 2 backends, views, interactive SVG charts, breakdown/calculation tables, and Shield letterhead reports.
+- Verified 23 PHP files with `php -l`, all JS modules with `node --check`, 13 PHP formula parity test groups (`php-rebuild/tests/formula-parity.test.php`), 9 JS flow-matching checks, and full Playwright Chromium verification (default & modified inputs, Oxygen/Nitrogen, Hydrogen/Ammonia, tooltips, desktop/mobile zero overflow, and 3-page A4 PDF exports for both New PSA and Existing PSA Shield letterheads) with zero console errors.
 
 ## I. Decisions and changes
 
@@ -255,24 +261,23 @@ Reference test fixtures are not yet established. The first implementation test s
 | 2026-12-14 | Complete PSA Vs Liquid as the first working PHP calculator before starting the other calculator engines. | `php-rebuild/includes/liquid-calculation.php`, `php-rebuild/api/calculate-liquid.php`, `php-rebuild/data/gas-catalog.php`, `php-rebuild/js/calculators/psa-vs-liquid.js` | Keep calculator formulas/backend/UI together and defer login/signup while calculation behavior is tested. |
 | 2026-12-14 | Match the reference chart labeling and enable PDF export through the browser print flow; remove the optional selected-flow control from Liquid UI. | `php-rebuild/js/calculators/psa-vs-liquid.js`, `php-rebuild/css/calculators.css`, `php-rebuild/views/calculators/psa-vs-liquid.php` | The reference uses rupee-scaled axes and the Liquid screen does not expose a manual selected-flow field. |
 | 2026-12-14 | Reproduce React/Recharts hover behavior in the PHP SVG charts. | `php-rebuild/js/calculators/psa-vs-liquid.js`, `php-rebuild/css/calculators.css` | Recharts supplies bar/line tooltips, active ROI dots and a break-even reference line; static charts were insufficient for parity. |
-| 2026-12-14 | Implement PSA Vs Cylinders as the second working calculator using the audited React cylinder formula and reference layout. | `php-rebuild/includes/cylinder-calculation.php`, `php-rebuild/api/calculate-cylinders.php`, `php-rebuild/views/calculators/psa-vs-cylinders.php`, `php-rebuild/js/calculators/psa-vs-cylinders.js` | Reuse the proven PHP calculator separation while keeping calculation behavior independent from PSA Vs Liquid. |
+| 2026-12-14 | Implement PSA Vs Cylinders as the second working calculator using the audited React cylinder formula and reference layout. | `php-rebuild/includes/cylinder-calculation.php`, `api/calculate-cylinders.php`, `views/calculators/psa-vs-cylinders.php`, `js/calculators/psa-vs-cylinders.js` | Reuse the proven PHP calculator separation while keeping calculation behavior independent from PSA Vs Liquid. |
 | 2026-12-14 | Add a PHP-folder-specific ignore file for local environment values. | `php-rebuild/.gitignore` | The root `.gitignore` already protects `.env`; the nested rule adds a second protection boundary. Existing `php-rebuild/.env` remains local and untracked. |
-| 2026-12-14 | Implement PSA Vs Any PSA with the audited model selection and competitor comparison behavior. | `php-rebuild/includes/any-psa-calculation.php`, `php-rebuild/api/calculate-any-psa.php`, `php-rebuild/views/calculators/psa-vs-any-psa.php`, `php-rebuild/js/calculators/psa-vs-any-psa.js` | Preserve the React blank-model state, automatic compressor matching and lifecycle comparison before moving to Deoxo. |
-| 2026-12-14 | Implement PSA Vs PSA + Deoxo with separate PHP calculation, API, view and JavaScript files. | `php-rebuild/includes/deoxo-calculation.php`, `php-rebuild/api/calculate-deoxo.php`, `php-rebuild/views/calculators/psa-vs-psa-deoxo.php`, `php-rebuild/js/calculators/psa-vs-psa-deoxo.js`, `php-rebuild/css/calculators.css` | Match the supplied Deoxo reference UI and React calculation outputs while keeping tab logic independently maintainable. |
+| 2026-12-14 | Implement PSA Vs Any PSA with the audited model selection and competitor comparison behavior. | `php-rebuild/includes/any-psa-calculation.php`, `api/calculate-any-psa.php`, `views/calculators/psa-vs-any-psa.php`, `js/calculators/psa-vs-any-psa.js` | Preserve the React blank-model state, automatic compressor matching and lifecycle comparison before moving to Deoxo. |
+| 2026-12-14 | Implement PSA Vs PSA + Deoxo with separate PHP calculation, API, view and JavaScript files. | `php-rebuild/includes/deoxo-calculation.php`, `api/calculate-deoxo.php`, `views/calculators/psa-vs-psa-deoxo.php`, `js/calculators/psa-vs-psa-deoxo.js`, `css/calculators.css` | Match the supplied Deoxo reference UI and React calculation outputs while keeping tab logic independently maintainable. |
+| 2026-12-14 | Complete full catalog/formula parity, Maintenance CMC 1 & 2, reused assets, and dual-letterhead 3-page A4 print/PDF reports. | `php-rebuild/assets/*`, `data/deoxo-catalog.php`, `includes/report-layout.php`, `includes/cmc-calculation.php`, `api/calculate-cmc1.php`, `api/calculate-cmc2.php`, `js/shared/*`, `css/report.css`, `tests/formula-parity.test.php`, updated all 5 views/modules | Achieves visual, calculation, chart, interactive tooltip, and report/letterhead parity with React while preserving `.env` safety and keeping React/test-roi untouched. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 
 ## J. Pending work and next steps
 
-Complete: initial audit, documentation setup, branch verification, PHP Stage 1 scaffold, Stage 2 matching foundation, Stage 3 calculator UI/input structure, PSA Vs Liquid working path, PSA Vs Cylinders working path, PSA Vs Any PSA working path, and PSA Vs PSA + Deoxo working path.
+Complete: initial audit, documentation setup, branch verification, PHP shell, shared matching/formatters/report infrastructure, complete catalogs, PSA Vs Liquid, PSA Vs Cylinders, PSA Vs Any PSA, PSA Vs PSA + Deoxo, Maintenance (CMC Calculator 1 & CMC Calculator 2), dual-letterhead 3-page A4 PDF reports, reused Lufga/logo/letterhead assets, formula parity test suite, and Chromium desktop/mobile acceptance suite.
 
-Currently worked on: browser-level visual verification and parity fixtures for the four completed new-PSA tabs.
+Remaining: authentication/login/signup/recovery (intentionally deferred), live Supabase calculation/log operations, and WordPress/Astra shortcode embedding integration.
 
-Remaining: decide PHP embedding contract; port shared catalogs/matchers and calculators; implement UI/reports/auth; map assets; confirm Supabase schema/RLS and redirects; integrate with WordPress safely; run parity and browser tests.
+Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS; deployed Edge Function CORS/configuration; whether recovery URL is WordPress-served; whether PHP may use a public Supabase JS client or must proxy selected operations.
 
-Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS; deployed Edge Function CORS/configuration; whether recovery URL is WordPress-served; whether PHP may use a public Supabase JS client or must proxy selected operations; exact browser/PDF parity acceptance criteria.
-
-Exact next recommended task: run desktop/mobile visual verification and add Hydrogen/Ammonia parity fixtures for PSA + Deoxo. Keep Supabase login/signup deferred until the calculator suite is stable.
+Exact next recommended task: confirm WordPress/Astra mount contract and Supabase RLS/auth redirect configuration before implementing the deferred login/signup layer.
 
 ## K. Instructions for the next AI agent
 

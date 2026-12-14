@@ -1,0 +1,490 @@
+/* Print & PDF Report Layouts — strictly scoped inside .roi-php-app */
+.roi-php-app .roi-print-report {
+    display: none;
+    font-family: 'Lufga', sans-serif;
+    font-weight: 400;
+    color: #1f2937;
+}
+
+.roi-php-app .roi-report-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.roi-php-app .roi-print-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5rem 1.75rem 0.75rem;
+}
+
+.roi-php-app .roi-print-logo {
+    height: 2.75rem;
+    width: auto;
+}
+
+.roi-php-app .roi-print-date-pill {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 0.9);
+}
+
+.roi-php-app .roi-print-date-pill p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #4b5563;
+}
+
+.roi-php-app .roi-report-content {
+    padding: 1.25rem 1.75rem;
+}
+
+.roi-php-app .roi-report-title-block {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 4px solid #1d4ed8;
+}
+
+.roi-php-app .roi-report-title-block--compact {
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.roi-php-app .roi-report-title-block h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.95rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.roi-php-app .roi-report-title-bar {
+    width: 8rem;
+    height: 0.375rem;
+    margin: 0 auto;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #1d4ed8, #22c55e);
+}
+
+.roi-php-app .roi-exec-summary {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 8px solid #1d4ed8;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: linear-gradient(90deg, #eff6ff, #f0fdf4);
+}
+
+.roi-php-app .roi-exec-summary__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.roi-php-app .roi-exec-summary__badge {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.roi-php-app .roi-exec-summary__head h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.roi-php-app .roi-exec-summary__body {
+    color: #374151;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-align: justify;
+}
+
+.roi-php-app .roi-report-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.roi-php-app .roi-report-section-box {
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.roi-php-app .roi-report-section-box h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.roi-php-app .roi-report-kv-list {
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+}
+
+.roi-php-app .roi-report-kv-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.roi-php-app .roi-report-kv-list > div span:first-child {
+    color: #4b5563;
+}
+
+.roi-php-app .roi-report-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.roi-php-app .roi-report-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.roi-php-app .roi-report-banner {
+    padding: 1.25rem;
+    border-left: 4px solid #16a34a;
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: linear-gradient(90deg, #f0fdf4, #ecfdf5);
+}
+
+.roi-php-app .roi-report-banner--indigo {
+    border-left-color: #4f46e5;
+    background: linear-gradient(90deg, #f8fafc, #eef2ff);
+}
+
+.roi-php-app .roi-report-banner__title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.roi-php-app .roi-report-step-badge {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.roi-php-app .roi-report-step-badge--indigo {
+    background: #4f46e5;
+}
+
+.roi-php-app .roi-report-kpi {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    text-align: center;
+}
+
+.roi-php-app .roi-report-kpi__value {
+    font-size: 1.65rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+}
+
+.roi-php-app .roi-report-kpi__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.roi-php-app .roi-report-kpi__sub {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.roi-php-app .roi-report-kpi--green { border-color: #bbf7d0; }
+.roi-php-app .roi-report-kpi--green .roi-report-kpi__value { color: #16a34a; }
+.roi-php-app .roi-report-kpi--green .roi-report-kpi__label { color: #166534; }
+
+.roi-php-app .roi-report-kpi--blue { border-color: #bfdbfe; }
+.roi-php-app .roi-report-kpi--blue .roi-report-kpi__value { color: #2563eb; }
+.roi-php-app .roi-report-kpi--blue .roi-report-kpi__label { color: #1e40af; }
+
+.roi-php-app .roi-report-kpi--purple { border-color: #ddd6fe; }
+.roi-php-app .roi-report-kpi--purple .roi-report-kpi__value { color: #7c3aed; }
+.roi-php-app .roi-report-kpi--purple .roi-report-kpi__label { color: #5b21b6; }
+
+.roi-php-app .roi-report-prose p {
+    margin: 0 0 0.75rem;
+    color: #374151;
+    line-height: 1.65;
+    text-align: justify;
+    font-size: 0.92rem;
+}
+
+.roi-php-app .roi-report-prose p:last-child {
+    margin-bottom: 0;
+}
+
+.roi-php-app .roi-report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.roi-php-app .roi-report-table th,
+.roi-php-app .roi-report-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.roi-php-app .roi-report-table th {
+    background: #f9fafb;
+    color: #6b7280;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .roi-php-app {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        max-width: none !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Hide all screen-only chrome when printing */
+    .roi-php-app .roi-php-app__header,
+    .roi-php-app .roi-php-app__group-selector,
+    .roi-php-app .roi-php-app__tabs,
+    .roi-php-app .roi-php-app__footer,
+    .roi-php-app .roi-screen-only,
+    .roi-php-app .roi-calculator-heading,
+    .roi-php-app .roi-calculator-form,
+    .roi-php-app .roi-deoxo-form,
+    .roi-php-app .roi-cmc-screen,
+    .roi-php-app .roi-maintenance-tabs,
+    .roi-php-app [data-calculator][hidden],
+    .roi-php-app [data-maintenance-view][hidden] {
+        display: none !important;
+    }
+
+    .roi-php-app .roi-php-app__card {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+    }
+
+    .roi-php-app .roi-php-app__content {
+        padding: 0 !important;
+    }
+
+    /* Only show the active calculator's print report */
+    .roi-php-app .roi-print-report {
+        display: none !important;
+    }
+
+    .roi-php-app [data-calculator]:not([hidden]) > .roi-print-report,
+    .roi-php-app [data-calculator="maintenance"]:not([hidden]) [data-maintenance-view]:not([hidden]) > .roi-print-report {
+        display: block !important;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Fixed A4 letterhead backgrounds */
+    .roi-php-app .roi-print-letterhead {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .roi-php-app .roi-print-letterhead--new-psa {
+        background: url('../assets/letterhead.jpg.jpeg') no-repeat top center !important;
+        background-size: cover !important;
+    }
+
+    .roi-php-app .roi-print-letterhead--shield {
+        background: url('../assets/absstem_shield_letterhead.jpg') no-repeat top center !important;
+        background-size: cover !important;
+    }
+
+    .roi-php-app .roi-print-header-bar,
+    .roi-php-app .roi-report-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .roi-php-app .roi-print-header-bar {
+        padding: 3.5rem 1.5rem 0.25rem !important;
+    }
+
+    .roi-php-app .roi-report-content {
+        padding: 0.35rem 1.5rem 2.25rem !important;
+        background: transparent !important;
+    }
+
+    .roi-php-app .roi-report-content--shield {
+        padding-top: 4.5rem !important;
+    }
+
+    .roi-php-app .roi-print-page {
+        position: relative;
+        page-break-after: always;
+        break-after: page;
+        padding-bottom: 1.5rem;
+    }
+
+    .roi-php-app .roi-print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+
+    .roi-php-app .roi-print-page-2,
+    .roi-php-app .roi-print-page-3 {
+        padding-top: 4.75rem;
+    }
+
+    .roi-php-app .roi-report-title-block {
+        padding-bottom: 0.75rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+
+    .roi-php-app .roi-report-title-block h1 {
+        font-size: 1.55rem !important;
+        margin-bottom: 0.45rem !important;
+    }
+
+    .roi-php-app .roi-exec-summary {
+        padding: 0.8rem 1rem !important;
+        margin-bottom: 0.8rem !important;
+    }
+
+    .roi-php-app .roi-exec-summary__head {
+        margin-bottom: 0.35rem !important;
+    }
+
+    .roi-php-app .roi-exec-summary__body {
+        font-size: 0.85rem !important;
+        line-height: 1.45 !important;
+    }
+
+    .roi-php-app .roi-report-slot {
+        gap: 0.75rem !important;
+    }
+
+    .roi-php-app .roi-report-section-box,
+    .roi-php-app .roi-report-banner,
+    .roi-php-app .roi-liquid-card,
+    .roi-php-app .roi-cylinder-card,
+    .roi-php-app .roi-any-sys-card,
+    .roi-php-app .roi-deoxo-card {
+        padding: 0.85rem 1rem !important;
+        min-height: auto !important;
+    }
+
+    .roi-php-app .roi-cost-list,
+    .roi-php-app .roi-deoxo-card p {
+        gap: 0.35rem !important;
+        font-size: 0.78rem !important;
+    }
+
+    .roi-php-app .roi-deoxo-card p {
+        padding: 0.3rem 0 !important;
+    }
+
+    .roi-php-app .roi-report-table th,
+    .roi-php-app .roi-report-table td,
+    .roi-php-app .roi-cmc-table th,
+    .roi-php-app .roi-cmc-table td {
+        padding: 0.38rem 0.65rem !important;
+        font-size: 0.74rem !important;
+    }
+
+    .roi-php-app .roi-print-page-footer {
+        position: relative;
+        margin-top: 0.75rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid #e5e7eb;
+        text-align: center;
+        font-size: 8.5pt;
+        color: #4b5563;
+    }
+
+    .roi-php-app .roi-print-report .roi-report-svg,
+    .roi-php-app .roi-print-report .roi-deoxo-chart {
+        max-height: 215px !important;
+        width: 100% !important;
+    }
+
+    .roi-php-app .roi-print-report .roi-deoxo-card.blue-card .roi-cost-total strong,
+    .roi-php-app .roi-print-report .roi-deoxo-card.blue-card .roi-cost-total span {
+        color: #1e40af !important;
+    }
+
+    .roi-php-app .roi-print-report .roi-deoxo-card.green-card .roi-cost-total strong,
+    .roi-php-app .roi-print-report .roi-deoxo-card.green-card .roi-cost-total span {
+        color: #065f46 !important;
+    }
+
+    .roi-php-app .roi-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Preserve Shield breakdown table colors during print */
+    .roi-php-app tr.pdf-row-section { background-color: #dbeafe !important; }
+    .roi-php-app tr.pdf-row-total { background-color: #dcfce7 !important; }
+    .roi-php-app tr.pdf-row-even { background-color: #ffffff !important; }
+    .roi-php-app tr.pdf-row-odd { background-color: #f8fafc !important; }
+    .roi-php-app tr.pdf-row-header2 { background-color: #fda4af !important; }
+    .roi-php-app tr.pdf-row-section2 { background-color: #86efac !important; }
+    .roi-php-app tr.pdf-row-total2 { background-color: #22c55e !important; }
+    .roi-php-app tr.pdf-row-data2 { background-color: #ffffff !important; }
+}
