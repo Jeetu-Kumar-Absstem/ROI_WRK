@@ -17,22 +17,29 @@ define('ABSSTEM_ROI_PLUGIN_VERSION', '0.1.0');
 /**
  * Return the configured primary calculator page slug.
  *
- * The default matches the approved `/calculators/` route. A site-specific
- * integration can override it with the `absstem_roi_page_slug` filter.
+ * The default matches the demo `/roiCalculator/` route. A site-specific
+ * integration can override it with the `absstem_roi_page_slug` filter when
+ * the calculator is migrated to another page later.
  */
 function absstem_roi_page_slug() {
-    $slug = apply_filters('absstem_roi_page_slug', 'calculators');
-    return sanitize_title($slug) ?: 'calculators';
+    $slug = apply_filters('absstem_roi_page_slug', 'roiCalculator');
+    $slug = is_string($slug) ? trim($slug) : '';
+
+    if ($slug !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $slug)) {
+        return $slug;
+    }
+
+    return sanitize_title($slug) ?: 'roiCalculator';
 }
 
 /**
- * Return the optional additional test page slug.
+ * Return an optional additional calculator page slug.
  *
  * Set the filter to an empty value to disable the additional page. This keeps
- * the existing calculators page as the primary/default integration.
+ * the active page list limited to the configured primary slug by default.
  */
 function absstem_roi_additional_page_slug() {
-    $slug = apply_filters('absstem_roi_additional_page_slug', 'roiCalculator');
+    $slug = apply_filters('absstem_roi_additional_page_slug', '');
     $slug = is_string($slug) ? trim($slug) : '';
 
     if ($slug !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $slug)) {
@@ -43,10 +50,12 @@ function absstem_roi_additional_page_slug() {
 }
 
 function absstem_roi_page_slugs() {
+    $primary_slug = absstem_roi_page_slug();
     $additional_slug = absstem_roi_additional_page_slug();
 
     return array_values(array_filter(array_unique(array(
-        absstem_roi_page_slug(),
+        $primary_slug,
+        sanitize_title($primary_slug),
         $additional_slug,
         sanitize_title($additional_slug),
     ))));
@@ -409,7 +418,7 @@ function absstem_roi_resolve_recovery_request($query_vars) {
 
     if (is_string($request_path)) {
         foreach (absstem_roi_page_slugs() as $candidate_slug) {
-            if (preg_match('#/' . preg_quote($candidate_slug, '#') . '/reset-password/?$#', $request_path)) {
+            if (preg_match('#/' . preg_quote($candidate_slug, '#') . '/reset-password/?$#i', $request_path)) {
                 $page_slug = $candidate_slug;
                 break;
             }
@@ -438,12 +447,12 @@ function absstem_roi_is_recovery_request() {
     }
 
     foreach (absstem_roi_page_slugs() as $page_slug) {
-        if (preg_match('#/' . preg_quote($page_slug, '#') . '/reset-password/?$#', $request_path)) {
+        if (preg_match('#/' . preg_quote($page_slug, '#') . '/reset-password/?$#i', $request_path)) {
             return true;
         }
     }
 
-    return (bool) preg_match('#/reset-password/?$', $request_path);
+    return (bool) preg_match('#/reset-password/?$#i', $request_path);
 }
 
 /**
