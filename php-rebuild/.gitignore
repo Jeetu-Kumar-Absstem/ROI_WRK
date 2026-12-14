@@ -1,0 +1,9 @@
+# Local PHP configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local/runtime files
+*.log
+tmp/
+cache/
