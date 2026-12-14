@@ -1,0 +1,198 @@
+/* Every selector is rooted at the PHP application boundary. */
+.roi-php-app {
+    --roi-blue: #2563eb;
+    --roi-blue-dark: #1d4ed8;
+    --roi-border: #e2e8f0;
+    --roi-text: #1e293b;
+    --roi-muted: #64748b;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 2rem 1rem;
+    color: var(--roi-text);
+    background: #f8fafc;
+    font-family: Lufga, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.roi-php-app *,
+.roi-php-app *::before,
+.roi-php-app *::after {
+    box-sizing: inherit;
+}
+
+.roi-php-app__header,
+.roi-php-app__group-selector,
+.roi-php-app__card,
+.roi-php-app__footer {
+    width: min(100%, 80rem);
+    margin-inline: auto;
+}
+
+.roi-php-app__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.roi-php-app h1,
+.roi-php-app h2,
+.roi-php-app p {
+    margin-top: 0;
+}
+
+.roi-php-app h1 {
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.2;
+}
+
+.roi-php-app h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+}
+
+.roi-php-app__eyebrow {
+    margin-bottom: 0.35rem;
+    color: var(--roi-blue);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.roi-php-app__subtitle,
+.roi-php-app__content > p:not(.roi-php-app__eyebrow) {
+    color: var(--roi-muted);
+}
+
+.roi-php-app__status {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    color: var(--roi-blue-dark);
+    background: #eff6ff;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.roi-php-app__group-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.roi-php-app__group-button,
+.roi-php-app__tab {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.roi-php-app__group-button {
+    padding: 0.7rem 1.1rem;
+    border: 2px solid var(--roi-blue);
+    border-radius: 999px;
+    color: var(--roi-blue);
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.roi-php-app__group-button:hover,
+.roi-php-app__group-button:focus-visible {
+    background: #eff6ff;
+}
+
+.roi-php-app__group-button.is-active {
+    color: #fff;
+    background: var(--roi-blue);
+}
+
+.roi-php-app__card {
+    overflow: hidden;
+    border: 1px solid var(--roi-border);
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 10px 25px rgb(15 23 42 / 0.06);
+}
+
+.roi-php-app__tabs {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid var(--roi-border);
+}
+
+.roi-php-app__tab {
+    padding: 1rem 0.15rem 0.85rem;
+    border-bottom: 2px solid transparent;
+    color: var(--roi-muted);
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.roi-php-app__tab:hover,
+.roi-php-app__tab:focus-visible,
+.roi-php-app__tab.is-active {
+    border-bottom-color: var(--roi-blue);
+    color: var(--roi-blue);
+}
+
+.roi-php-app__content {
+    min-height: 20rem;
+    padding: 2rem 1.5rem;
+}
+
+.roi-php-app__placeholder {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding: 1rem;
+    border: 1px dashed #93c5fd;
+    border-radius: 0.5rem;
+    color: #1e40af;
+    background: #eff6ff;
+}
+
+.roi-php-app__placeholder-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--roi-blue);
+}
+
+.roi-php-app__footer {
+    padding: 1rem 0;
+    color: var(--roi-muted);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.roi-php-app .is-hidden {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .roi-php-app {
+        padding: 1.25rem 0.75rem;
+    }
+
+    .roi-php-app__header {
+        flex-direction: column;
+    }
+
+    .roi-php-app__tabs {
+        padding-inline: 1rem;
+    }
+
+    .roi-php-app__content {
+        padding: 1.5rem 1rem;
+    }
+}
