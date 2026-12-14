@@ -66,6 +66,22 @@
 .roi-php-app .roi-liquid-chart-card h3 { text-align: center; color: #0f172a; }
 .roi-php-app .roi-chart-placeholder { height: 13rem; display: grid; place-items: center; border-bottom: 1px dashed #cbd5e1; background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px); background-size: 25% 25%; color: #94a3b8; font-size: 0.7rem; }
 .roi-php-app .roi-chart-placeholder--line { background-color: #fafaff; }
+.roi-php-app .roi-chart-wrap { min-height: 13rem; }
+.roi-php-app .roi-chart-wrap svg { display: block; width: 100%; height: 13rem; overflow: visible; }
+.roi-php-app .roi-chart-grid line { stroke: #d9dee9; stroke-dasharray: 3 3; }
+.roi-php-app .roi-chart-wrap text { fill: #52627a; font-size: 11px; }
+.roi-php-app .roi-bar--blue { fill: #3478ed; }
+.roi-php-app .roi-bar--green { fill: #12b981; }
+.roi-php-app .roi-bar { cursor: pointer; transition: opacity 120ms ease, filter 120ms ease; }
+.roi-php-app .roi-bar:hover, .roi-php-app .roi-bar.is-hovered { filter: brightness(0.9); stroke: #0f172a; stroke-width: 1; }
+.roi-php-app .roi-line { fill: none; stroke: #817bd8; stroke-width: 3; }
+.roi-php-app .roi-point { fill: #817bd8; cursor: pointer; transition: r 120ms ease, fill 120ms ease; }
+.roi-php-app .roi-point:hover, .roi-php-app .roi-point.is-hovered { fill: #5b57b5; r: 6; }
+.roi-php-app .roi-break-even { stroke: #000; stroke-dasharray: 4 3; opacity: 0.7; }
+.roi-php-app .roi-break-even-label { fill: #ef4444 !important; font-size: 10px !important; }
+.roi-php-app .roi-svg-tooltip { pointer-events: none; }
+.roi-php-app .roi-svg-tooltip rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1; rx: 3; filter: drop-shadow(0 2px 3px rgb(15 23 42 / 0.18)); }
+.roi-php-app .roi-svg-tooltip text { fill: #1e293b; font-size: 11px; font-weight: 500; }
 .roi-php-app .roi-chart-legend { display: flex; justify-content: center; gap: 1rem; padding-top: 0.6rem; color: #2563eb; font-size: 0.7rem; }
 .roi-php-app .roi-chart-legend span::before { content: ''; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.25rem; background: currentColor; }
 .roi-php-app .roi-chart-legend .is-green { color: #10b981; }
@@ -82,3 +98,4 @@
 .roi-php-app .roi-download-button:disabled { cursor: not-allowed; opacity: 1; }
 @media (max-width: 900px) { .roi-php-app .roi-liquid-layout { grid-template-columns: 1fr; } .roi-php-app .roi-liquid-input-column { order: 0; } .roi-php-app .roi-liquid-results-column { order: 1; } .roi-php-app .roi-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .roi-php-app .roi-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .roi-php-app .roi-calculator-heading { flex-direction: column; } .roi-php-app .roi-form-grid, .roi-php-app .roi-metric-grid { grid-template-columns: 1fr; } .roi-php-app .roi-calculator-form, .roi-php-app .roi-result-panel { padding: 1rem; } }
+@media print { .roi-php-app__header, .roi-php-app__group-selector, .roi-php-app__tabs, .roi-php-app__footer, .roi-liquid-input-column, .roi-download-button, .roi-form-actions { display: none !important; } .roi-php-app { max-width: 1100px !important; margin: 0 !important; } .roi-liquid-layout { display: block !important; } .roi-liquid-chart-grid { break-inside: avoid; } .roi-liquid-table-card { break-inside: avoid; } body { background: #fff !important; } }
