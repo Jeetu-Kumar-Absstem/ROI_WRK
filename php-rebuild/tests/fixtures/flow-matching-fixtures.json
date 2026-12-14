@@ -1,0 +1,57 @@
+{
+  "compressors": [
+    { "kw": 3, "airFlow": 14 },
+    { "kw": 4, "airFlow": 20 },
+    { "kw": 5.5, "airFlow": 27 },
+    { "kw": 7.5, "airFlow": 46 }
+  ],
+  "nitrogenFlows": [
+    { "purity": 95, "flow": 14, "airRequirement": 15 },
+    { "purity": 95, "flow": 21, "airRequirement": 22 },
+    { "purity": 95, "flow": 28, "airRequirement": 30 },
+    { "purity": 97, "flow": 11, "airRequirement": 13 },
+    { "purity": 97, "flow": 17, "airRequirement": 20 }
+  ],
+  "cases": [
+    {
+      "name": "smallest single unit at or above requirement",
+      "requiredFlow": 20,
+      "purity": 95,
+      "options": {},
+      "expected": { "flow": 21, "airRequirement": 22, "purity": 95, "units": 1, "totalFlow": 21, "totalAirRequirement": 22 }
+    },
+    {
+      "name": "largest available single unit when requirement exceeds catalog",
+      "requiredFlow": 100,
+      "purity": 95,
+      "options": {},
+      "expected": { "flow": 28, "airRequirement": 30, "purity": 95, "units": 1, "totalFlow": 28, "totalAirRequirement": 30 }
+    },
+    {
+      "name": "multi-unit selection minimizes unit count then overshoot",
+      "requiredFlow": 40,
+      "purity": 95,
+      "options": { "allowMultiUnit": true },
+      "expected": { "flow": 21, "airRequirement": 22, "purity": 95, "units": 2, "totalFlow": 42, "totalAirRequirement": 44 }
+    },
+    {
+      "name": "purity is part of the match",
+      "requiredFlow": 12,
+      "purity": 97,
+      "options": {},
+      "expected": { "flow": 17, "airRequirement": 20, "purity": 97, "units": 1, "totalFlow": 17, "totalAirRequirement": 20 }
+    },
+    {
+      "name": "unsupported purity returns null",
+      "requiredFlow": 12,
+      "purity": 99.9,
+      "options": {},
+      "expected": null
+    }
+  ],
+  "compressorCases": [
+    { "requiredAirFlow": 20, "expected": { "kw": 4, "airFlow": 20 } },
+    { "requiredAirFlow": 21, "expected": { "kw": 5.5, "airFlow": 27 } },
+    { "requiredAirFlow": 100, "expected": null }
+  ]
+}

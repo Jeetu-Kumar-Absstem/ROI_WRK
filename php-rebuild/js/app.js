@@ -1,51 +1,41 @@
+import { initPsaVsLiquid } from './calculators/psa-vs-liquid.js';
+import { initPsaVsCylinders } from './calculators/psa-vs-cylinders.js';
+import { initPsaVsAnyPsa } from './calculators/psa-vs-any-psa.js';
+import { initPsaVsPsaDeoxo } from './calculators/psa-vs-psa-deoxo.js';
+import { initMaintenance } from './calculators/maintenance.js';
+
 (function () {
     'use strict';
-
     var app = document.querySelector('[data-absstem-php-app]');
     if (!app) return;
-
-    var groupButtons = Array.prototype.slice.call(app.querySelectorAll('[data-group]'));
-    var tabs = Array.prototype.slice.call(app.querySelectorAll('[data-tab]'));
-    var panelTitle = app.querySelector('[data-panel-title]');
-
-    var tabLabels = {};
-    tabs.forEach(function (tab) {
-        tabLabels[tab.getAttribute('data-tab')] = tab.textContent.trim();
-    });
-
-    function selectGroup(group) {
-        groupButtons.forEach(function (button) {
-            button.classList.toggle('is-active', button.getAttribute('data-group') === group);
-        });
-
-        var existing = group === 'existing-psa';
-        tabs.forEach(function (tab) {
-            var isMaintenance = tab.getAttribute('data-tab') === 'shield';
-            tab.classList.toggle('is-hidden', existing !== isMaintenance);
-        });
-
-        selectTab(existing ? 'shield' : 'psa-vs-liquid');
-    }
+    var groupButtons = Array.prototype.slice.call(app.querySelectorAll('.roi-php-app__group-button'));
+    var tabs = Array.prototype.slice.call(app.querySelectorAll('.roi-php-app__tab'));
+    var calculators = Array.prototype.slice.call(app.querySelectorAll('[data-calculator]'));
 
     function selectTab(tabId) {
+        var tabButtonId = tabId === 'maintenance' ? 'shield' : tabId;
         tabs.forEach(function (tab) {
-            tab.classList.toggle('is-active', tab.getAttribute('data-tab') === tabId);
+            var isActive = tab.getAttribute('data-tab') === tabButtonId;
+            tab.classList.toggle('is-active', isActive);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
-
-        if (panelTitle && tabLabels[tabId]) {
-            panelTitle.textContent = tabLabels[tabId];
-        }
+        calculators.forEach(function (calculator) { calculator.hidden = calculator.getAttribute('data-calculator') !== tabId; });
     }
 
-    groupButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            selectGroup(button.getAttribute('data-group'));
-        });
-    });
+    function selectGroup(group) {
+        groupButtons.forEach(function (button) { button.classList.toggle('is-active', button.getAttribute('data-group') === group); });
+        var isExisting = group === 'existing-psa';
+        tabs.forEach(function (tab) { tab.hidden = isExisting !== (tab.getAttribute('data-tab') === 'shield'); });
+        selectTab(isExisting ? 'maintenance' : 'psa-vs-liquid');
+    }
 
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            selectTab(tab.getAttribute('data-tab'));
-        });
-    });
+    groupButtons.forEach(function (button) { button.addEventListener('click', function () { selectGroup(button.getAttribute('data-group')); }); });
+    tabs.forEach(function (tab) { tab.addEventListener('click', function () { selectTab(tab.getAttribute('data-tab') === 'shield' ? 'maintenance' : tab.getAttribute('data-tab')); }); });
+
+    initPsaVsLiquid(app.querySelector('[data-calculator="psa-vs-liquid"]'));
+    initPsaVsCylinders(app.querySelector('[data-calculator="psa-vs-cylinders"]'));
+    initPsaVsAnyPsa(app.querySelector('[data-calculator="psa-vs-any-psa"]'));
+    initPsaVsPsaDeoxo(app.querySelector('[data-calculator="psa-vs-psa-deoxo"]'));
+    initMaintenance(app.querySelector('[data-calculator="maintenance"]'));
+    selectGroup('new-psa');
 })();

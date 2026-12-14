@@ -1,7 +1,7 @@
 # ABSSTEM ROI Calculator PHP Rebuild — Project Tracker
 
 Last updated: 2026-12-14
-Current stage: PHP Stage 1 scaffold implemented; calculator logic and authentication not started.
+Current stage: PHP Stage 3 calculator UI/input structure implemented; PSA Vs Liquid layout matched to the supplied reference; calculation engines and authentication remain pending.
 
 ## A. Project overview
 
@@ -46,8 +46,15 @@ The initial scaffold now uses this separation:
 - `php-rebuild/assets/`: reserved for reused/reference assets; `.gitkeep` is present and no assets were recreated.
 - `php-rebuild/includes/`: reserved for PHP configuration and safe server-side helpers.
 - `php-rebuild/js/app.js`: basic group/tab interaction only; no formulas or authentication.
+- `php-rebuild/js/flow-matching.js`: React-aligned generic flow and compressor matching primitives.
+- `php-rebuild/js/calculators/`: one browser module per calculator view plus shared form behavior.
 - `php-rebuild/css/app.css`: application-root-scoped styles with a provisional Lufga/system fallback; served font asset mapping remains pending.
-- `php-rebuild/tests/`: reserved for formula fixtures and browser verification notes/scripts.
+- `php-rebuild/css/calculators.css`: calculator form, result-panel and responsive layout styles, scoped to `.roi-php-app`.
+- `php-rebuild/tests/`: golden matching fixtures and Node test harness.
+- `php-rebuild/includes/config.php`: reads PHP rebuild configuration from process environment only.
+- `php-rebuild/.env.example`: safe placeholder environment contract.
+- `php-rebuild/.env`: local ignored configuration created for testing; never commit this file.
+- `php-rebuild/views/calculators/`: one PHP view per calculator family, with audited React default inputs and result placeholders.
 - `php-rebuild/PROJECT_TRACK/`: project documentation; all Markdown files remain directly in this folder.
 
 This structure is provisional and must be finalized after the PHP/WordPress embedding contract is chosen.
@@ -90,19 +97,20 @@ Recharts renders comparison charts. Report layouts use standard and shield lette
 | Initial React source audit | TESTED | Source tree, formulas, assets, auth and deployment docs inspected on 2026-12-14. |
 | Initial project tracker | IMPLEMENTED | This file created before PHP application code. |
 | PHP application shell | IMPLEMENTED | `php-rebuild/index.php`, `css/app.css`, `js/app.js`; standalone local scaffold works, WordPress embedding contract remains pending. |
-| PSA Vs Liquid | NOT STARTED | Port only after formula fixtures are created. |
-| PSA Vs Cylinders | NOT STARTED | Port only after formula fixtures are created. |
-| PSA vs Any PSA | NOT STARTED | Port `src/components/calculator.ts` and model/catalog behavior. |
-| PSA vs PSA + Deoxo | NOT STARTED | Port `src/utils/deoxoCalculations.ts` and data catalogs. |
-| Existing PSA / CMC Calculator 1 | NOT STARTED | Port formula block and report UI. |
-| Existing PSA / CMC Calculator 2 | NOT STARTED | Port formula block, conversions and report UI. |
-| Auth/login/signup | NOT STARTED | Preserve Supabase anon-key-only browser contract; live-test redirect/RLS. |
+| Shared flow/compressor matching | TESTED | `js/flow-matching.js` passes 9 golden fixture checks; production catalogs still need to be ported exactly. |
+| PSA Vs Liquid | IN PROGRESS | PHP view and audited inputs implemented; port `calculateLiquidRoi` and exact catalogs next. |
+| PSA Vs Cylinders | IN PROGRESS | PHP view and audited inputs implemented; port `calculateCylinderRoi` and exact catalogs next. |
+| PSA vs Any PSA | IN PROGRESS | PHP view and system inputs implemented; port `calculateResults` and model/catalog behavior next. |
+| PSA vs PSA + Deoxo | IN PROGRESS | PHP view and PSA/Deoxo inputs implemented; port `calculateDeoxoComparisonResults` and exact data next. |
+| Existing PSA / CMC Calculator 1 | IN PROGRESS | PHP maintenance view and CMC 1 inputs implemented; port formula/report next. |
+| Existing PSA / CMC Calculator 2 | IN PROGRESS | PHP maintenance view and CMC 2 inputs implemented; port formula/report next. |
+| Auth/login/signup | NOT STARTED | Local Supabase configuration is now available; implement the browser auth flow next and live-test redirect/RLS. |
 | Password recovery | NOT STARTED | Verify WordPress-served recovery URL and hash/query preservation. |
 | Supabase calculation/profile/log operations | NOT STARTED | Obtain live schema/RLS confirmation; do not modify tables. |
 | PDF/report/export parity | NOT STARTED | Reproduce letterhead, A4 output, logging and email flow; browser-test. |
 | Fonts/assets | IN PROGRESS | Existing Lufga, logo and letterhead files are preserved; final PHP/local/WordPress served asset mapping remains pending. |
 | WordPress/Astra isolation | NOT STARTED | Confirm page/shortcode ownership and scope CSS/JS to the mount. |
-| Formula parity tests | NOT STARTED | Build fixed React-vs-PHP fixture comparisons. |
+| Formula parity tests | IN PROGRESS | Matching fixtures are implemented; full ROI fixtures await exact catalog/data port and formula modules. |
 | Browser acceptance testing | NOT STARTED | Test login, all tabs, responsive layout, print/PDF and recovery. |
 
 ## E. Calculation and formula mapping
@@ -119,6 +127,13 @@ Recharts renders comparison charts. Report layouts use standard and shield lette
 | CMC Calculator 1 | `src/components/cmc/Calculator1.ts` calculation `useMemo` | maintenance, downtime, oxygen source, CMC inputs | Current maintenance + downtime + rental; CMC annual + residual downtime; annual savings and five-year savings. | Planned `js/cmc.js` | React source inspected; PHP not started |
 | CMC Calculator 2 | `src/components/cmc/Calculator2.tsx` calculation `useMemo` | cylinder/liquid oxygen, PSA utility, CMC, cost mode, plant life | Convert daily use/cost to Nm³; current monthly/annual costs; PSA utility cost; annual saving less CMC; repair/new CMC timing; ROI period and total saving; cumulative year series. | Planned `js/cmc.js` | React source inspected; PHP not started |
 | Volume conversion | `src/components/cmc/conversions.ts` | value, unit | Nm3=1; Sm3→Nm3=.9478; Liters/Kg→Nm3=.7; reverse Sm3=1.055 and others=.7, exactly as source. | Planned `js/cmc.js` | React source inspected; PHP not started |
+
+Stage 2 foundation mapping:
+
+| Foundation | Original source | PHP rebuild implementation | Verification |
+|---|---|---|---|
+| Flow matching | `src/utils/flowMatching.ts/findMatchingFlow` | `php-rebuild/js/flow-matching.js/findMatchingFlow` | 9 fixture checks passed; exact production catalogs pending |
+| Compressor matching | `src/utils/flowMatching.ts/findMatchingCompressor` | `php-rebuild/js/flow-matching.js/findMatchingCompressor` | 9 fixture checks passed; exact production catalogs pending |
 
 No formulas were invented or changed in this audit. The PHP rebuild must add fixture results before any formula is marked tested.
 
@@ -169,7 +184,16 @@ PHP Stage 1 checks completed 2026-12-14:
 - Verified the PHP page response and basic group/tab interaction using the local PHP development server.
 - Confirmed no calculator formulas, Supabase authentication, database operations, or individual calculator components were added.
 
-Not yet tested: PHP/JS formula parity, live Supabase auth/RLS, WordPress page rendering, CORS, PDF generation from PHP, responsive behavior beyond the scaffold layout, recovery redirects, or live email/logging.
+PHP Stage 2 checks completed 2026-12-14:
+
+- Verified the active branch remains `roi-php`.
+- Added generic flow/compressor matching primitives aligned to the audited React matcher semantics.
+- Added golden fixture data for purity filtering, single-unit fallback, multi-unit selection, compressor matching, and unsupported purity.
+- Ran `node --test php-rebuild/tests/flow-matching.test.js`: 9 checks passed.
+- Ran `php -l php-rebuild/index.php` and `php -l php-rebuild/includes/config.php`: no syntax errors.
+- Added `.env.example`, local ignored `php-rebuild/.env`, and PHP configuration loading for local testing; no service-role key is used or exposed.
+
+Not yet tested: full PHP/JS formula parity, exact production catalog parity, live Supabase auth/RLS, WordPress page rendering, CORS, PDF generation from PHP, responsive behavior beyond the scaffold layout, recovery redirects, or live email/logging.
 
 Reference test fixtures are not yet established. The first implementation test set should include normal and zero/invalid edge cases, single-unit and large-flow multi-unit cases, nitrogen and oxygen, each supported purity, CMC cylinder/liquid modes, and negative/zero savings behavior.
 
@@ -181,20 +205,24 @@ Reference test fixtures are not yet established. The first implementation test s
 | 2026-12-14 | Preserve React, WordPress deployment and database assets as reference; no schema changes. | None modified outside new tracker | Required separation and safety constraints. |
 | 2026-12-14 | Treat WordPress as the eventual page-shell owner unless live facts require another contract. | Tracker only | Existing audits recommend shortcode/content mount; live page/editor/recovery routing remains unresolved. |
 | 2026-12-14 | Verify the PHP scaffold on branch `roi-php` before calculator implementation. | `php-rebuild/index.php`, `php-rebuild/css/app.css`, `php-rebuild/js/app.js` | Establish a runnable, scoped shell while preserving React and existing assets. |
+| 2026-12-14 | Keep matching generic and inject catalog data rather than inventing or duplicating incomplete production data. | `php-rebuild/js/flow-matching.js`, `php-rebuild/tests/fixtures/flow-matching-fixtures.json` | Prevent silent drift while exact React catalogs are being ported. |
+| 2026-12-14 | Keep PHP credentials in ignored local `.env` with a safe placeholder template and PHP-only loader. | `php-rebuild/.env`, `php-rebuild/.env.example`, `php-rebuild/includes/config.php` | Allow local configuration without committing credentials or service-role secrets. |
+| 2026-12-14 | Mirror React calculator boundaries as separate PHP view and JavaScript module files. | `php-rebuild/views/calculators/`, `php-rebuild/js/calculators/`, `php-rebuild/css/calculators.css` | Keep PSA Vs Liquid, Cylinders, Any PSA, Deoxo and CMC logic independently maintainable. |
+| 2026-12-14 | Match PSA Vs Liquid layout to the supplied reference screenshots. | `php-rebuild/views/calculators/psa-vs-liquid.php`, `php-rebuild/css/calculators.css` | Preserve the left input column, paired cost cards, chart row and 10-year table positions before wiring result calculations. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 
 ## J. Pending work and next steps
 
-Complete: initial audit, documentation setup, branch verification, and PHP Stage 1 scaffold.
+Complete: initial audit, documentation setup, branch verification, PHP Stage 1 scaffold, Stage 2 matching foundation, Stage 3 calculator UI/input structure, and PSA Vs Liquid reference layout pass.
 
-Currently worked on: PHP shell and reusable asset mapping preparation.
+Currently worked on: wiring exact React calculation/data modules into the new per-calculator views, beginning with PSA Vs Liquid.
 
-Remaining: decide PHP embedding contract; create formula fixtures; port shared catalogs/matchers and calculators; implement UI/reports/auth; map assets; confirm Supabase schema/RLS and redirects; integrate with WordPress safely; run parity and browser tests.
+Remaining: decide PHP embedding contract; port shared catalogs/matchers and calculators; implement UI/reports/auth; map assets; confirm Supabase schema/RLS and redirects; integrate with WordPress safely; run parity and browser tests.
 
 Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS; deployed Edge Function CORS/configuration; whether recovery URL is WordPress-served; whether PHP may use a public Supabase JS client or must proxy selected operations; exact browser/PDF parity acceptance criteria.
 
-Exact next recommended task: create golden calculation fixtures from the React functions, then implement the shared PHP/JavaScript catalog and matching layer before porting individual calculator views. Keep Supabase/auth and WordPress integration out of scope until the calculation layer has parity coverage.
+Exact next recommended task: port the complete React compressor/flow and Deoxo data catalogs into dedicated PHP rebuild data modules, then wire and test `calculateLiquidRoi` first. Repeat for Cylinders, Any PSA, Deoxo and CMC. Implement Supabase login only after calculator parity is stable.
 
 ## K. Instructions for the next AI agent
 

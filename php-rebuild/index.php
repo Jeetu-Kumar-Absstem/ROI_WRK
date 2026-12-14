@@ -12,6 +12,7 @@ $applicationVersion = 'PHP rebuild scaffold';
     <meta name="description" content="ABSSTEM ROI Calculator PHP rebuild scaffold">
     <title><?= htmlspecialchars($applicationName, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/calculators.css">
 </head>
 <body>
     <main class="roi-php-app" data-absstem-php-app>
@@ -43,16 +44,13 @@ $applicationVersion = 'PHP rebuild scaffold';
             </nav>
 
             <div class="roi-php-app__content" data-panel>
-                <p class="roi-php-app__eyebrow">Stage 1 scaffold</p>
-                <h2 data-panel-title>PSA Vs Liquid</h2>
-                <p data-panel-description>
-                    The PHP application shell is ready for the calculator UI. Calculation formulas, authentication,
-                    and individual calculator components will be added in later stages.
-                </p>
-                <div class="roi-php-app__placeholder" role="status">
-                    <span class="roi-php-app__placeholder-dot" aria-hidden="true"></span>
-                    <span>Calculator workspace placeholder</span>
-                </div>
+                <?php
+                require __DIR__ . '/views/calculators/psa-vs-liquid.php';
+                require __DIR__ . '/views/calculators/psa-vs-cylinders.php';
+                require __DIR__ . '/views/calculators/psa-vs-any-psa.php';
+                require __DIR__ . '/views/calculators/psa-vs-psa-deoxo.php';
+                require __DIR__ . '/views/calculators/maintenance.php';
+                ?>
             </div>
         </section>
 
@@ -60,6 +58,6 @@ $applicationVersion = 'PHP rebuild scaffold';
             Existing React assets remain the reference source and will be reused through the planned PHP asset mapping.
         </footer>
     </main>
-    <script src="js/app.js" defer></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
