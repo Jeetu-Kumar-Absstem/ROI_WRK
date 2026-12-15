@@ -517,3 +517,160 @@
     .roi-calculator tr.pdf-row-total2 { background-color: #22c55e !important; }
     .roi-calculator tr.pdf-row-data2 { background-color: #ffffff !important; }
 }
+
+/* Offscreen canvas-to-PDF capture staging surface inside .roi-calculator (mirrors print layout) */
+.roi-calculator .roi-pdf-capture-host {
+    position: fixed;
+    left: -99999px;
+    top: 0;
+    width: 794px;
+    background: transparent;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-print-report {
+    display: block !important;
+    width: 794px;
+    background: transparent !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-content {
+    padding: 0 36px !important;
+    background: transparent !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-print-page {
+    padding: 4px 0 8px !important;
+    background: transparent !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-print-header-bar {
+    padding: 0 0 6px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-print-date-pill {
+    background: transparent !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-title-block {
+    padding-bottom: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-title-block h1 {
+    font-size: 24px !important;
+    margin-bottom: 6px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-exec-summary {
+    padding: 10px 14px !important;
+    margin-bottom: 10px !important;
+    background: transparent !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-exec-summary__head {
+    margin-bottom: 4px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-exec-summary__body {
+    font-size: 13.5px !important;
+    line-height: 1.42 !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-slot {
+    gap: 10px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-section-box,
+.roi-calculator .roi-pdf-capture-host .roi-report-banner,
+.roi-calculator .roi-pdf-capture-host .roi-liquid-card,
+.roi-calculator .roi-pdf-capture-host .roi-cylinder-card,
+.roi-calculator .roi-pdf-capture-host .roi-any-sys-card,
+.roi-calculator .roi-pdf-capture-host .roi-deoxo-card,
+.roi-calculator .roi-pdf-capture-host .roi-report-kpi,
+.roi-calculator .roi-pdf-capture-host .roi-report-table,
+.roi-calculator .roi-pdf-capture-host .roi-report-table th,
+.roi-calculator .roi-pdf-capture-host .roi-report-table td {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-kv-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px 24px !important;
+    font-size: 12.5px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-section-box,
+.roi-calculator .roi-pdf-capture-host .roi-report-banner,
+.roi-calculator .roi-pdf-capture-host .roi-liquid-card,
+.roi-calculator .roi-pdf-capture-host .roi-cylinder-card,
+.roi-calculator .roi-pdf-capture-host .roi-any-sys-card,
+.roi-calculator .roi-pdf-capture-host .roi-deoxo-card {
+    padding: 10px 12px !important;
+    min-height: auto !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-section-box h3,
+.roi-calculator .roi-pdf-capture-host .roi-liquid-card h3,
+.roi-calculator .roi-pdf-capture-host .roi-cylinder-card h3,
+.roi-calculator .roi-pdf-capture-host .roi-any-sys-card h3,
+.roi-calculator .roi-pdf-capture-host .roi-deoxo-card h3 {
+    margin-bottom: 6px !important;
+    font-size: 14.5px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-kpi {
+    padding: 9px 11px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-kpi__value {
+    font-size: 21px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-cost-list,
+.roi-calculator .roi-pdf-capture-host .roi-deoxo-card p {
+    gap: 4px !important;
+    font-size: 12px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-deoxo-card p {
+    padding: 3px 0 !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-table th,
+.roi-calculator .roi-pdf-capture-host .roi-report-table td {
+    padding: 5px 10px !important;
+    font-size: 11.5px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-cmc-table th,
+.roi-calculator .roi-pdf-capture-host .roi-cmc-table td {
+    padding: 3.5px 9px !important;
+    font-size: 11px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-report-svg,
+.roi-calculator .roi-pdf-capture-host .roi-deoxo-chart {
+    max-height: 204px !important;
+    width: 100% !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-print-report--shield .roi-report-svg.roi-shield-cmc1-svg {
+    max-height: 292px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host .roi-print-report--shield .roi-report-svg.roi-shield-cmc2-svg {
+    max-height: 215px !important;
+}
+
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-section { background-color: #dbeafe !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-total { background-color: #dcfce7 !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-even { background-color: #ffffff !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-odd { background-color: #f8fafc !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-header2 { background-color: #fda4af !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-section2 { background-color: #86efac !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-total2 { background-color: #22c55e !important; }
+.roi-calculator .roi-pdf-capture-host tr.pdf-row-data2 { background-color: #ffffff !important; }

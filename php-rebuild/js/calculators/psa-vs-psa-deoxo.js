@@ -493,6 +493,11 @@ export function initPsaVsPsaDeoxo(root) {
         if (el.tagName === 'INPUT') el.addEventListener('input', calculate);
     });
 
-    root.querySelector('[data-deoxo-pdf]')?.addEventListener('click', () => triggerPrintReport(root));
+    const deoxoPdfBtn = root.querySelector('[data-deoxo-pdf]');
+    deoxoPdfBtn?.addEventListener('click', () => triggerPrintReport(root, {
+        button: deoxoPdfBtn,
+        tabName: 'PSA_Vs_PSA_DEOXO',
+        getInputs: () => buildPayload(),
+    }));
     populate();
 }

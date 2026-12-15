@@ -291,6 +291,7 @@ PHP Stage 11 Report letterhead foreground `<img>` & 3-page A4 print parity verif
 | 2026-12-15 | Match React `PSAVsAnyPSA.tsx` initial `competitionData` state (`100` Nm³/hr, `75` kW) until user edits `Competition System Data` inputs (`293`, `175`). | `js/calculators/psa-vs-any-psa.js` | Matches live React (`CompetitionInput.tsx` displays `293`/`175` locally while `PSAVsAnyPSA.tsx` starts at `100`/`75` until edited). |
 | 2026-12-15 | Enforce strict `.roi-calculator` CSS/JS isolation, remove global `body`/unscoped rules, extract embeddable shell, and restrict WordPress loading to `/calculators/` & `/roiCalculator/`. | `css/*.css`, `index.php`, `views/calculator-app.php`, `includes/report-layout.php`, `includes/page-scope.php`, `wordpress/absstem-roi-php.php`, `js/app.js`, `js/auth.js`, `js/shared/formatters.js`, `js/shared/report.js`, `js/calculators/*.js`, `PROJECT_TRACK/16_CSS_JS_ISOLATION_AND_WP_SCOPE.md` | Prevents all theme/Astra/Elementor/consent bleed; verified 0 CSS AST leaks, 0 computed style changes outside `.roi-calculator`, 13/13 formula parity, 3-page A4 print parity across all 6 reports, and auth parity. |
 | 2026-12-15 | Remove the dark bottom `.roi-php-app__footer` bar from standalone/embed calculator views. | `index.php`, `views/calculator-app.php`, `wordpress/absstem-roi-php.php` | Matches React `src/App.tsx` (which has no internal calculator footer) cleanly. |
+| 2026-12-15 | Implement real 3-page A4 PDF generation/download (`html2canvas` + `jsPDF`), server-side Supabase `calculations` insert, and `send-calculation-email` Edge Function proxy (`api/export-report.php`). | `api/export-report.php`, `includes/supabase-http.php`, `api/auth.php`, `js/vendor/*`, `js/shared/report.js`, `js/calculators/*.js`, `css/calculators.css`, `css/report.css`, `PROJECT_TRACK/17_PDF_EXPORT_SUPABASE_LOGGING_AND_EMAIL.md` | Full download/DB/email parity across all 6 calculators with unauthenticated 401 enforcement, deduplication, and explicit failure reporting. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 
@@ -298,11 +299,11 @@ Historical decisions from `Deployment/` reports are preserved in those reports a
 
 Complete: initial audit, documentation setup, branch verification, PHP shell, Login/Signup/Password Recovery UI and server-side Supabase Auth session flow, shared matching/formatters/report/chart infrastructure, complete catalogs, PSA Vs Liquid, PSA Vs Cylinders, PSA Vs Any PSA, PSA Vs PSA + Deoxo, Maintenance (CMC Calculator 1 & CMC Calculator 2), dual-letterhead 3-page A4 PDF reports, reused Lufga/logo/letterhead assets, Recharts plot-area auto-hover graphs, formula parity test suite, and Chromium desktop/mobile acceptance suite.
 
-Remaining: live Supabase calculation/log audit operations (optional telemetry) and WordPress/Astra shortcode embedding integration.
+Remaining: live WordPress staging verification on `/roiCalculator/` (`[absstem_roi_php_calculator]`) and live non-`@absstem.com` inbox test of `calculations` insert + Brevo email via `send-calculation-email`.
 
-Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS for optional `calculations`/`logs`; deployed Edge Function CORS/configuration; whether recovery redirect URL is WordPress-served.
+Known blockers/unknowns: live WordPress Astra/Elementor shortcode runtime & cache/cookie interaction on `/roiCalculator/`; exact Supabase RLS/Brevo live execution with production credentials.
 
-Exact next recommended task: verify live Supabase sign-in/signup against your active Supabase project credentials in `php-rebuild/.env` and confirm WordPress/Astra shortcode mount placement when ready to deploy.
+Exact next recommended task: deploy `php-rebuild/` runtime folders (`wordpress/`, `includes/`, `views/`, `data/`, `api/`, `css/`, `js/`, `assets/`, `.env`) to WordPress staging, add `[absstem_roi_php_calculator]` on `/roiCalculator/`, flush permalinks, and run live PDF + DB + email verification.
 
 ## K. Instructions for the next AI agent
 

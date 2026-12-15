@@ -518,7 +518,12 @@ function initCmc1(view) {
         input.addEventListener('change', calculate);
         if (input.tagName === 'INPUT') input.addEventListener('input', calculate);
     });
-    view.querySelector('[data-cmc1-pdf]')?.addEventListener('click', () => triggerPrintReport(view));
+    const cmc1PdfBtn = view.querySelector('[data-cmc1-pdf]');
+    cmc1PdfBtn?.addEventListener('click', () => triggerPrintReport(view, {
+        button: cmc1PdfBtn,
+        tabName: 'CMC_CALCULATOR_1',
+        getInputs: () => Object.fromEntries([...form.querySelectorAll('[data-input]')].map((i) => [i.name, i.value])),
+    }));
     calculate();
 }
 
@@ -626,7 +631,12 @@ function initCmc2(view) {
         input.addEventListener('change', calculate);
         if (input.tagName === 'INPUT') input.addEventListener('input', calculate);
     });
-    view.querySelector('[data-cmc2-pdf]')?.addEventListener('click', () => triggerPrintReport(view));
+    const cmc2PdfBtn = view.querySelector('[data-cmc2-pdf]');
+    cmc2PdfBtn?.addEventListener('click', () => triggerPrintReport(view, {
+        button: cmc2PdfBtn,
+        tabName: 'CMC_CALCULATOR_2',
+        getInputs: () => Object.fromEntries([...form.querySelectorAll('[data-input]')].map((i) => [i.name, i.value])),
+    }));
     calculate();
 }
 

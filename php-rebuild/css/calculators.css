@@ -5,10 +5,39 @@
 
 .roi-calculator .roi-download-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 0.75rem;
     padding-bottom: 1.25rem;
+}
+
+.roi-calculator .roi-export-status {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.375rem;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    line-height: 1.4;
+}
+
+.roi-calculator .roi-export-status.is-success {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.roi-calculator .roi-export-status.is-warning {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.roi-calculator .roi-export-status.is-error {
+    border-color: #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
 }
 
 .roi-calculator .roi-primary-button,
@@ -22,7 +51,12 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 150ms ease;
+    transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.roi-calculator .roi-primary-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }
 
 .roi-calculator .roi-primary-button {

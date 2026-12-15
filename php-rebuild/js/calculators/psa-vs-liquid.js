@@ -299,7 +299,12 @@ export function initPsaVsLiquid(root) {
         if (input) input.readOnly = true;
     });
 
-    root.querySelector('[data-download-pdf]')?.addEventListener('click', () => triggerPrintReport(root));
+    const liquidPdfBtn = root.querySelector('[data-download-pdf]');
+    liquidPdfBtn?.addEventListener('click', () => triggerPrintReport(root, {
+        button: liquidPdfBtn,
+        tabName: 'PSA_Vs_Liquid',
+        getInputs: () => Object.fromEntries([...root.querySelectorAll('[data-calculator-form] [data-input]')].map((i) => [i.name, i.value])),
+    }));
     syncPurityOptions(root);
     calculateSafely();
 }

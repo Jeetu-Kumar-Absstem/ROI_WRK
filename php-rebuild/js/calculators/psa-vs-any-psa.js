@@ -440,7 +440,21 @@ export function initPsaVsAnyPsa(root) {
         }
     });
 
-    root.querySelector('[data-download-pdf]')?.addEventListener('click', () => triggerPrintReport(root));
+    const anyPdfBtn = root.querySelector('[data-download-pdf]');
+    anyPdfBtn?.addEventListener('click', () => triggerPrintReport(root, {
+        button: anyPdfBtn,
+        tabName: 'PSA_Vs_Any_PSA',
+        getInputs: () => {
+            const data = Object.fromEntries([...root.querySelectorAll('[data-calculator-form] [data-input]')].map((i) => [i.name, i.value]));
+            if (!competitionTouched) {
+                data.competitionFlow = '100';
+                data.competitionCompressorKW = '75';
+                data.competitionUtilization = '1';
+                data.competitionPlantCost = '5000000';
+            }
+            return data;
+        },
+    }));
     updateGasLabels(root, gas?.value || 'nitrogen');
     updatePurityOptions(root, catalog);
     updateFlowOptions(root, catalog);

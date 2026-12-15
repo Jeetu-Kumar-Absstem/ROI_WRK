@@ -1,25 +1,289 @@
-import { escapeHtml, formatInLakhsForPdf, formatToLakhs } from './formatters.js';
+import { escapeHtml, formatInLakhsForPdf, formatToLakhs, resolveApiUrl } from './formatters.js';
 
-export function triggerPrintReport(calculatorRoot) {
-    const appRoot = calculatorRoot?.closest('.roi-calculator');
-    (appRoot || calculatorRoot)?.querySelectorAll('.roi-print-report.is-active-print').forEach((node) => {
-        node.classList.remove('is-active-print');
-    });
-    const report = calculatorRoot?.querySelector('.roi-print-report');
-    if (report) {
-        report.classList.add('is-active-print');
+let activeExportLock = false;
+let vendorPromise = null;
+
+function loadPdfVendors() {
+    if (!vendorPromise) {
+        vendorPromise = Promise.all([
+            import('../vendor/html2canvas.esm.js'),
+            import('../vendor/jspdf.es.min.js'),
+        ]).then(([h2cMod, jspdfMod]) => ({
+            html2canvas: h2cMod.default || h2cMod,
+            jsPDF: jspdfMod.jsPDF || jspdfMod.default,
+        }));
     }
-    appRoot?.classList.add('roi-is-printing');
+    return vendorPromise;
+}
 
-    const cleanup = () => {
-        appRoot?.classList.remove('roi-is-printing');
-        report?.classList.remove('is-active-print');
-        window.removeEventListener('afterprint', cleanup);
-    };
+export function getISTDateTimeForFilename(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+    }).formatToParts(date);
+    const get = (type) => parts.find((p) => p.type === type)?.value || '';
+    return `${get('day')}.${get('month')}.${get('year')}-${get('hour')}.${get('minute')}.${get('second')}`;
+}
 
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-    window.setTimeout(cleanup, 1500);
+async function loadLetterheadJpeg(src) {
+    const response = await fetch(src, { credentials: 'same-origin' });
+    if (!response.ok) {
+        throw new Error(`Unable to load letterhead asset (${response.status}).`);
+    }
+    const blob = await response.blob();
+    const objUrl = URL.createObjectURL(blob);
+    try {
+        const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Failed to decode letterhead image.'));
+            el.src = objUrl;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = 1240;
+        canvas.height = 1754;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.75);
+    } finally {
+        URL.revokeObjectURL(objUrl);
+    }
+}
+
+function getStatusBanner(calculatorRoot, downloadBtn) {
+    const row = downloadBtn?.closest('.roi-download-row') || calculatorRoot?.querySelector('.roi-download-row');
+    let banner = calculatorRoot?.querySelector('[data-export-status]');
+    if (!banner && row) {
+        banner = document.createElement('div');
+        banner.className = 'roi-export-status';
+        banner.setAttribute('data-export-status', '');
+        banner.setAttribute('role', 'status');
+        banner.setAttribute('aria-live', 'polite');
+        banner.hidden = true;
+        row.prepend(banner);
+    }
+    return banner;
+}
+
+function setStatusBanner(banner, kind, text) {
+    if (!banner) return;
+    banner.classList.remove('is-success', 'is-warning', 'is-error');
+    if (kind) banner.classList.add(kind);
+    banner.textContent = text;
+    banner.hidden = !text;
+}
+
+function normalizePdfBase64DataUri(rawDataUri) {
+    const idx = String(rawDataUri || '').indexOf('base64,');
+    if (idx === -1) return '';
+    const base64Body = rawDataUri.slice(idx + 7).replace(/\s+/g, '');
+    return `data:application/pdf;base64,${base64Body}`;
+}
+
+function estimateBase64Bytes(dataUri) {
+    const body = dataUri.slice(dataUri.indexOf('base64,') + 7);
+    const padMatch = body.match(/=*$/);
+    const padLen = padMatch ? padMatch[0].length : 0;
+    return Math.floor((body.length * 3) / 4) - padLen;
+}
+
+function assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, useOpaqueJpeg = false) {
+    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    const marginLeft = 10;
+    const marginRight = 10;
+    const topMargin = isShield ? 24 : 22;
+    const bottomMargin = isShield ? 38 : 30;
+    const contentWidth = pdfWidth - marginLeft - marginRight;
+    const maxContentHeight = pdfHeight - topMargin - bottomMargin;
+
+    canvases.forEach((canvas, idx) => {
+        if (idx > 0) pdf.addPage();
+        pdf.addImage(letterheadJpeg, 'JPEG', 0, 0, pdfWidth, pdfHeight, 'roi-letterhead', 'FAST');
+
+        let drawCanvas = canvas;
+        let fmt = 'PNG';
+        if (useOpaqueJpeg) {
+            const comp = document.createElement('canvas');
+            comp.width = canvas.width;
+            comp.height = canvas.height;
+            const ctx = comp.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, comp.width, comp.height);
+            ctx.drawImage(canvas, 0, 0);
+            drawCanvas = comp;
+            fmt = 'JPEG';
+        }
+
+        const dataUrl = drawCanvas.toDataURL(fmt === 'JPEG' ? 'image/jpeg' : 'image/png', 0.8);
+        const naturalH = (canvas.height / Math.max(1, canvas.width)) * contentWidth;
+        const drawH = Math.min(maxContentHeight, naturalH);
+        pdf.addImage(dataUrl, fmt, marginLeft, topMargin, contentWidth, drawH, undefined, 'FAST');
+    });
+
+    const dataUri = normalizePdfBase64DataUri(pdf.output('datauristring'));
+    const blob = pdf.output('blob');
+    return { pdfBase64: dataUri, blob, estimatedBytes: estimateBase64Bytes(dataUri) };
+}
+
+export async function generateReportPdfBundle(calculatorRoot) {
+    const report = calculatorRoot?.querySelector('.roi-print-report');
+    if (!report) {
+        throw new Error('Report layout is not ready yet.');
+    }
+
+    const { html2canvas, jsPDF } = await loadPdfVendors();
+    const letterheadEl = report.querySelector('.roi-print-letterhead-img');
+    const letterheadSrc = letterheadEl?.getAttribute('src') || '';
+    const isShield = report.getAttribute('data-letterhead') === 'existing-psa-shield' || letterheadSrc.includes('shield');
+    if (!letterheadSrc) {
+        throw new Error('Report letterhead asset is missing.');
+    }
+
+    const appRoot = calculatorRoot.closest('.roi-calculator') || calculatorRoot;
+    const captureHost = document.createElement('div');
+    captureHost.className = 'roi-pdf-capture-host';
+    captureHost.setAttribute('aria-hidden', 'true');
+
+    const clone = report.cloneNode(true);
+    clone.querySelectorAll('.roi-print-letterhead-img').forEach((img) => img.remove());
+    captureHost.appendChild(clone);
+    appRoot.appendChild(captureHost);
+
+    try {
+        if (document.fonts?.ready) {
+            await document.fonts.ready;
+        }
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const pageNodes = Array.from(clone.querySelectorAll('.roi-print-page'));
+        const targetNodes = pageNodes.length > 0 ? pageNodes : [clone];
+
+        targetNodes.forEach((node) => {
+            node.querySelectorAll('svg').forEach((svg) => {
+                const rect = svg.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    svg.setAttribute('width', String(Math.round(rect.width)));
+                    svg.setAttribute('height', String(Math.round(rect.height)));
+                }
+            });
+        });
+
+        const letterheadPromise = loadLetterheadJpeg(letterheadSrc);
+        const canvases = [];
+        for (const node of targetNodes) {
+            const canvas = await html2canvas(node, {
+                scale: 1.5,
+                useCORS: true,
+                backgroundColor: null,
+                logging: false,
+                ignoreElements: (el) => {
+                    if (el.tagName === 'IMG' && el.classList?.contains('roi-print-letterhead-img')) return true;
+                    if (el.hidden && (el.classList?.contains('roi-php-calculator') || el.classList?.contains('roi-maintenance-view'))) return true;
+                    return false;
+                },
+            });
+            canvases.push(canvas);
+        }
+
+        const letterheadJpeg = await letterheadPromise;
+        let bundle = assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, false);
+        if (bundle.estimatedBytes > 4.5 * 1024 * 1024) {
+            bundle = assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, true);
+        }
+        return bundle;
+    } finally {
+        captureHost.remove();
+    }
+}
+
+function triggerBlobDownload(appRoot, blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.style.display = 'none';
+    appRoot.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+export async function triggerPrintReport(calculatorRoot, options = {}) {
+    if (activeExportLock) return;
+    activeExportLock = true;
+
+    const appRoot = calculatorRoot?.closest('.roi-calculator') || calculatorRoot;
+    const downloadBtn = options.button || calculatorRoot?.querySelector('[data-download-pdf], [data-deoxo-pdf], [data-cmc1-pdf], [data-cmc2-pdf]');
+    const labelSpan = downloadBtn?.querySelector('span');
+    const originalLabel = labelSpan ? labelSpan.textContent : 'Download PDF';
+    const banner = getStatusBanner(calculatorRoot, downloadBtn);
+    const tabName = options.tabName || calculatorRoot?.querySelector('.roi-print-report')?.getAttribute('data-report-id') || 'ROI_Report';
+
+    setStatusBanner(banner, '', '');
+    if (downloadBtn) downloadBtn.disabled = true;
+    if (labelSpan) labelSpan.textContent = 'Generating PDF...';
+
+    try {
+        const inputs = typeof options.getInputs === 'function' ? options.getInputs() : (options.inputs || null);
+        const requestId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+        const bundle = await generateReportPdfBundle(calculatorRoot);
+        const filename = `Report-${String(tabName).replace(/\s+/g, '_')}-${getISTDateTimeForFilename()}.pdf`;
+
+        triggerBlobDownload(appRoot, bundle.blob, filename);
+
+        let apiRes;
+        let apiJson = {};
+        try {
+            apiRes = await fetch(resolveApiUrl(calculatorRoot, 'export-report.php'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    tabName,
+                    inputs,
+                    pdfBase64: bundle.pdfBase64,
+                    requestId,
+                }),
+            });
+            apiJson = await apiRes.json().catch(() => ({}));
+        } catch (netErr) {
+            setStatusBanner(banner, 'is-error', `PDF downloaded, but logging and email delivery failed: ${netErr?.message || 'network error'}.`);
+            return;
+        }
+
+        if (apiRes.status === 401) {
+            setStatusBanner(banner, 'is-warning', 'PDF downloaded. Please sign in to save calculations and email reports.');
+            return;
+        }
+
+        if (apiRes.ok && apiJson.ok && apiJson.emailSent) {
+            setStatusBanner(banner, 'is-success', 'PDF downloaded. Calculation saved and emailed.');
+            return;
+        }
+
+        const detail = apiJson.emailError || apiJson.dbError || apiJson.error || `Server error (${apiRes.status})`;
+        setStatusBanner(banner, 'is-error', `PDF downloaded, but email/logging did not complete: ${detail}`);
+    } catch (err) {
+        setStatusBanner(banner, 'is-error', `Unable to generate PDF: ${err?.message || 'unexpected error'}.`);
+    } finally {
+        activeExportLock = false;
+        if (downloadBtn) downloadBtn.disabled = false;
+        if (labelSpan) labelSpan.textContent = originalLabel;
+    }
 }
 
 /**

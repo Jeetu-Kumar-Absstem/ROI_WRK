@@ -361,6 +361,11 @@ export function initPsaVsCylinders(root) {
 
     updateCustom();
     syncPurityOptions(root);
-    root.querySelector('[data-download-pdf]')?.addEventListener('click', () => triggerPrintReport(root));
+    const cylPdfBtn = root.querySelector('[data-download-pdf]');
+    cylPdfBtn?.addEventListener('click', () => triggerPrintReport(root, {
+        button: cylPdfBtn,
+        tabName: 'PSA_Vs_Cylinders',
+        getInputs: () => Object.fromEntries([...root.querySelectorAll('[data-calculator-form] [data-input]')].map((i) => [i.name, i.value])),
+    }));
     calculateSafely();
 }
