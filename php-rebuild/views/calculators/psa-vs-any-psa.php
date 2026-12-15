@@ -73,8 +73,8 @@ $anyLoadFactors = array_combine(array_map('strval', $anyPsaCatalog['loadFactors'
                     <section class="roi-any-psa-card roi-any-psa-card--blue">
                         <h3>Absstem System Costs</h3>
                         <div class="roi-cost-list">
-                            <div><span>Model:</span><strong data-any-result="absstem-model">—</strong></div>
-                            <div><span>Compressor:</span><strong data-any-result="absstem-compressor">—</strong></div>
+                            <div><span>Model:</span><strong data-any-result="absstem-model"></strong></div>
+                            <div><span>Compressor:</span><strong data-any-result="absstem-compressor"></strong></div>
                             <div><span data-any-gas-supply-label="absstem">Nitrogen Supply:</span><strong data-any-result="absstem-flow">0.00 Nm³/hr</strong></div>
                             <div><span>Compressor KW:</span><strong data-any-result="absstem-kw">0.00 kW</strong></div>
                             <div><span>Total Input Power:</span><strong data-any-result="absstem-power">0.00 kW</strong></div>

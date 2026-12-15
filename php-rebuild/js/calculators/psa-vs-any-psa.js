@@ -294,10 +294,21 @@ function updateReport(root, payload, r) {
     `;
 }
 
-async function calculate(root, catalog, preserveCompressor = false) {
+async function calculate(root, catalog, preserveCompressor = false, competitionTouched = false) {
     const form = root.querySelector('[data-calculator-form]');
     const compMeta = syncCompressorOptions(root, catalog, preserveCompressor);
     const payload = Object.fromEntries([...form.querySelectorAll('[data-input]')].map((input) => [input.name, input.value]));
+
+    // Mirror React PSAVsAnyPSA.tsx vs CompetitionInput.tsx initial state:
+    // CompetitionInput renders 293 Nm3/hr & 175 kW locally, while PSAVsAnyPSA starts
+    // with { flow: 100, compressorKW: 75, plantCost: 5000000, utilizationFactor: 1.0 }
+    // until the user actually edits a Competition System Data field.
+    if (!competitionTouched) {
+        payload.competitionFlow = '100';
+        payload.competitionCompressorKW = '75';
+        payload.competitionUtilization = '1';
+        payload.competitionPlantCost = '5000000';
+    }
 
     if (compMeta?.compressor) {
         payload.absstemAirRequirement = String(compMeta.airReq);
@@ -320,10 +331,9 @@ async function calculate(root, catalog, preserveCompressor = false) {
     const a = r.absstem;
     const c = r.competition;
     const cmp = r.comparison;
-    const selectedFlow = Number(payload.absstemFlow || 0);
 
-    set(root, 'absstem-model', selectedFlow ? `Model-${selectedFlow}` : '—');
-    set(root, 'absstem-compressor', compMeta?.compressor ? `${formatNumber(compMeta.compressor.kw)} kW - ${formatNumber(compMeta.compressor.airFlow)} CFM` : '—');
+    set(root, 'absstem-model', '');
+    set(root, 'absstem-compressor', '');
     set(root, 'absstem-flow', `${formatNumber(a.nitrogenSupply)} Nm³/hr`);
     set(root, 'absstem-kw', `${formatNumber(a.compressorKW)} kW`);
     set(root, 'absstem-power', `${formatNumber(a.totalInputPower)} kW`);
@@ -388,7 +398,8 @@ async function calculate(root, catalog, preserveCompressor = false) {
 export function initPsaVsAnyPsa(root) {
     if (!root) return;
     const catalog = JSON.parse(root.ownerDocument.querySelector('[data-any-psa-catalog]')?.textContent || '{"nitrogen":[],"oxygen":[],"compressors":[],"purities":[],"oxygenPurities":[]}');
-    const safe = (preserveCompressor = false) => calculate(root, catalog, preserveCompressor).catch((error) => {
+    let competitionTouched = false;
+    const safe = (preserveCompressor = false) => calculate(root, catalog, preserveCompressor, competitionTouched).catch((error) => {
         const status = root.querySelector('[data-result-status]');
         if (status) status.textContent = error.message;
     });
@@ -397,6 +408,7 @@ export function initPsaVsAnyPsa(root) {
     const purity = root.querySelector('select[name="absstemPurity"]');
     const flow = root.querySelector('select[name="absstemFlow"]');
     const compressorSelect = root.querySelector('select[name="absstemCompressorSelect"]');
+    const competitionInputs = new Set(['competitionFlow', 'competitionCompressorKW', 'competitionUtilization', 'competitionPlantCost']);
 
     gas?.addEventListener('change', () => {
         updateGasLabels(root, gas.value);
@@ -415,9 +427,15 @@ export function initPsaVsAnyPsa(root) {
 
     root.querySelectorAll('[data-input]').forEach((input) => {
         if (input === gas || input === purity || input === flow) return;
-        input.addEventListener('change', () => safe(true));
+        const onEdit = () => {
+            if (competitionInputs.has(input.name)) {
+                competitionTouched = true;
+            }
+            safe(true);
+        };
+        input.addEventListener('change', onEdit);
         if (input.tagName === 'INPUT' && input.type === 'number') {
-            input.addEventListener('input', () => safe(true));
+            input.addEventListener('input', onEdit);
         }
     });
 
