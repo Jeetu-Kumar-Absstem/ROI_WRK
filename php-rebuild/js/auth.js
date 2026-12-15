@@ -270,7 +270,8 @@ export function initAuth(app, onAuthenticated) {
         };
 
         const exitRecovery = () => {
-            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            const basePath = window.location.pathname.replace(/\/reset-password\/?$/i, '/') || '/';
+            const cleanUrl = `${window.location.origin}${basePath}`;
             window.history.replaceState({}, '', cleanUrl);
             showScreen('login');
         };
@@ -328,7 +329,7 @@ export function initAuth(app, onAuthenticated) {
         const accessToken = hashParams.get('access_token') || '';
         const refreshToken = hashParams.get('refresh_token') || '';
         const tokenType = hashParams.get('type') || '';
-        const isRecoveryUrl = searchParams.get('mode') === 'recovery' || tokenType === 'recovery' || window.location.pathname.endsWith('/reset-password');
+        const isRecoveryUrl = searchParams.get('mode') === 'recovery' || tokenType === 'recovery' || /\/reset-password\/?$/i.test(window.location.pathname);
 
         if (accessToken) {
             if (isRecoveryUrl) {

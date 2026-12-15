@@ -8,7 +8,9 @@
  * - apiBase (string)
  * - isAuthenticated (bool)
  */
-$roiEmbedOptions = isset($roiEmbedOptions) && is_array($roiEmbedOptions) ? $roiEmbedOptions : [];
+$roiEmbedOptions = isset($roiEmbedOptions) && is_array($roiEmbedOptions)
+    ? $roiEmbedOptions
+    : (isset($GLOBALS['roiEmbedOptions']) && is_array($GLOBALS['roiEmbedOptions']) ? $GLOBALS['roiEmbedOptions'] : []);
 $isStandalone = !empty($roiEmbedOptions['isStandalone']);
 $apiBase = isset($roiEmbedOptions['apiBase']) && is_string($roiEmbedOptions['apiBase']) && $roiEmbedOptions['apiBase'] !== ''
     ? rtrim($roiEmbedOptions['apiBase'], '/')
