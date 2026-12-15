@@ -4,6 +4,7 @@ import {
     formatLoadFactor,
     formatNumber,
     formatToLakhs,
+    resolveApiUrl,
 } from '../shared/formatters.js';
 import {
     renderBarChart,
@@ -315,7 +316,7 @@ export function initPsaVsPsaDeoxo(root) {
 
     const calculate = () => {
         const payload = buildPayload();
-        return fetch('api/calculate-deoxo.php', {
+        return fetch(resolveApiUrl(root, 'calculate-deoxo.php'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),

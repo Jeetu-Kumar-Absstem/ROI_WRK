@@ -5,6 +5,7 @@ import {
     formatIndianCurrency,
     formatNumber,
     formatPayback,
+    resolveApiUrl,
 } from '../shared/formatters.js';
 import {
     renderBarChart,
@@ -254,7 +255,7 @@ function syncLargeFlowPicker(root, r) {
 async function calculate(root) {
     const form = root.querySelector('[data-calculator-form]');
     const payload = Object.fromEntries([...form.querySelectorAll('[data-input]')].map((input) => [input.name, input.value]));
-    const response = await fetch('api/calculate-cylinders.php', {
+    const response = await fetch(resolveApiUrl(root, 'calculate-cylinders.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

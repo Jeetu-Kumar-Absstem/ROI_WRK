@@ -5,6 +5,7 @@ import {
     fmtK,
     fmtLakh,
     formatNumber,
+    resolveApiUrl,
 } from '../shared/formatters.js';
 import {
     renderBarChart,
@@ -439,7 +440,7 @@ function initCmc1(view) {
     const calculate = async () => {
         syncVisibility();
         const payload = Object.fromEntries([...form.querySelectorAll('[data-input]')].map((i) => [i.name, i.value]));
-        const res = await fetch('api/calculate-cmc1.php', {
+        const res = await fetch(resolveApiUrl(view, 'calculate-cmc1.php'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -543,7 +544,7 @@ function initCmc2(view) {
     const calculate = async () => {
         syncVisibility();
         const payload = Object.fromEntries([...form.querySelectorAll('[data-input]')].map((i) => [i.name, i.value]));
-        const res = await fetch('api/calculate-cmc2.php', {
+        const res = await fetch(resolveApiUrl(view, 'calculate-cmc2.php'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),

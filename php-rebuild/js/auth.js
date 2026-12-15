@@ -1,3 +1,5 @@
+import { resolveApiUrl } from './shared/formatters.js';
+
 export function initAuth(app, onAuthenticated) {
     const loginScreen = app.querySelector('[data-auth-screen="login"]');
     const recoveryScreen = app.querySelector('[data-auth-screen="recovery"]');
@@ -97,7 +99,7 @@ export function initAuth(app, onAuthenticated) {
     });
 
     const postAuth = async (payload) => {
-        const res = await fetch('api/auth.php', {
+        const res = await fetch(resolveApiUrl(app, 'auth.php'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),

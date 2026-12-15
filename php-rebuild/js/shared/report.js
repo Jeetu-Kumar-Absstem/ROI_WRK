@@ -1,17 +1,18 @@
 import { escapeHtml, formatInLakhsForPdf, formatToLakhs } from './formatters.js';
 
 export function triggerPrintReport(calculatorRoot) {
-    document.querySelectorAll('.roi-print-report.is-active-print').forEach((node) => {
+    const appRoot = calculatorRoot?.closest('.roi-calculator');
+    (appRoot || calculatorRoot)?.querySelectorAll('.roi-print-report.is-active-print').forEach((node) => {
         node.classList.remove('is-active-print');
     });
     const report = calculatorRoot?.querySelector('.roi-print-report');
     if (report) {
         report.classList.add('is-active-print');
     }
-    document.body.classList.add('roi-printing');
+    appRoot?.classList.add('roi-is-printing');
 
     const cleanup = () => {
-        document.body.classList.remove('roi-printing');
+        appRoot?.classList.remove('roi-is-printing');
         report?.classList.remove('is-active-print');
         window.removeEventListener('afterprint', cleanup);
     };

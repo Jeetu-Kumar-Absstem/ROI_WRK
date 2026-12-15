@@ -119,3 +119,9 @@ export function formatReportDate(date = new Date()) {
         day: 'numeric',
     });
 }
+
+export function resolveApiUrl(root, endpoint) {
+    const host = root?.closest?.('[data-api-base]') || root?.querySelector?.('[data-api-base]');
+    const base = (host?.getAttribute('data-api-base') || 'api').replace(/\/+$/, '');
+    return `${base}/${String(endpoint).replace(/^\/+/, '')}`;
+}

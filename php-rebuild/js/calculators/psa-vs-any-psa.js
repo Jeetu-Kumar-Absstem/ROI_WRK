@@ -3,6 +3,7 @@ import {
     formatAxisINRMixed,
     formatIndianCurrency,
     formatNumber,
+    resolveApiUrl,
 } from '../shared/formatters.js';
 import {
     renderBarChart,
@@ -320,7 +321,7 @@ async function calculate(root, catalog, preserveCompressor = false, competitionT
         payload.absstemCompressorAirFlow = '0';
     }
 
-    const response = await fetch('api/calculate-any-psa.php', {
+    const response = await fetch(resolveApiUrl(root, 'calculate-any-psa.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

@@ -7,7 +7,7 @@ import { initMaintenance } from './calculators/maintenance.js';
 
 (function () {
     'use strict';
-    var app = document.querySelector('[data-absstem-php-app]');
+    var app = document.querySelector('.roi-calculator[data-absstem-php-app]');
     if (!app) return;
     var groupButtons = Array.prototype.slice.call(app.querySelectorAll('.roi-php-app__group-button'));
     var tabs = Array.prototype.slice.call(app.querySelectorAll('.roi-php-app__tab'));
@@ -44,7 +44,6 @@ import { initMaintenance } from './calculators/maintenance.js';
             initMaintenance(app.querySelector('[data-calculator="maintenance"]'));
             selectGroup('new-psa');
         }
-        window.dispatchEvent(new Event('resize'));
     }
 
     initAuth(app, bootWorkspace);

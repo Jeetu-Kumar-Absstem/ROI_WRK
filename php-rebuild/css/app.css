@@ -14,37 +14,91 @@
     font-display: swap;
 }
 
-/* Every selector is rooted at the PHP application boundary. */
-body {
-    margin: 0;
-}
-
-.roi-php-app {
+/* Every selector is strictly scoped inside the .roi-calculator root wrapper. */
+.roi-calculator {
     --roi-blue: #2563eb;
     --roi-blue-dark: #1d4ed8;
     --roi-border: #e5e7eb;
     --roi-text: #111827;
     --roi-muted: #6b7280;
     isolation: isolate;
-    min-height: 100vh;
     box-sizing: border-box;
+    margin: 0;
     padding: 0;
     color: var(--roi-text);
     background: #f9fafb;
     font-family: 'Lufga', sans-serif;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.5;
+    text-align: left;
     display: flex;
     flex-direction: column;
 }
 
-.roi-php-app *,
-.roi-php-app *::before,
-.roi-php-app *::after {
+.roi-calculator.is-standalone {
+    min-height: 100vh;
+}
+
+.roi-calculator *,
+.roi-calculator *::before,
+.roi-calculator *::after {
     box-sizing: border-box;
 }
 
-.roi-php-app__container {
+/* Defensive baseline inside .roi-calculator so WordPress/Astra/Elementor globals never bleed in. */
+.roi-calculator button,
+.roi-calculator input,
+.roi-calculator select,
+.roi-calculator textarea {
+    box-sizing: border-box;
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    margin: 0;
+}
+
+.roi-calculator button {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-style: solid;
+    color: inherit;
+    box-shadow: none;
+}
+
+.roi-calculator input,
+.roi-calculator select,
+.roi-calculator textarea {
+    background-color: transparent;
+    border: 0;
+    color: inherit;
+    box-shadow: none;
+}
+
+.roi-calculator button:focus-visible,
+.roi-calculator input:focus-visible,
+.roi-calculator select:focus-visible,
+.roi-calculator textarea:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.roi-calculator table {
+    border-collapse: collapse;
+    border-spacing: 0;
+    border: 0;
+    margin: 0;
+}
+
+.roi-calculator a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.roi-calculator .roi-php-app__container {
     width: 100%;
     max-width: 80rem;
     margin-inline: auto;
@@ -53,27 +107,28 @@ body {
 }
 
 @media (min-width: 640px) {
-    .roi-php-app__container { padding-inline: 1.5rem; }
+    .roi-calculator .roi-php-app__container { padding-inline: 1.5rem; }
 }
 
 @media (min-width: 1024px) {
-    .roi-php-app__container { padding-inline: 2rem; }
+    .roi-calculator .roi-php-app__container { padding-inline: 2rem; }
 }
 
-.roi-php-app h1,
-.roi-php-app h2,
-.roi-php-app h3,
-.roi-php-app h4 {
+.roi-calculator h1,
+.roi-calculator h2,
+.roi-calculator h3,
+.roi-calculator h4 {
     font-family: 'Lufga', sans-serif;
     font-weight: 600;
     margin-top: 0;
+    color: inherit;
 }
 
-.roi-php-app p {
+.roi-calculator p {
     margin-top: 0;
 }
 
-.roi-php-app__group-selector {
+.roi-calculator .roi-php-app__group-selector {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -81,14 +136,14 @@ body {
     margin-bottom: 1.5rem;
 }
 
-.roi-php-app__group-button,
-.roi-php-app__tab {
+.roi-calculator .roi-php-app__group-button,
+.roi-calculator .roi-php-app__tab {
     border: 0;
     font: inherit;
     cursor: pointer;
 }
 
-.roi-php-app__group-button {
+.roi-calculator .roi-php-app__group-button {
     padding: 0.625rem 1.5rem;
     border: 2px solid #2563eb;
     border-radius: 9999px;
@@ -100,24 +155,24 @@ body {
     transition: all 150ms ease;
 }
 
-.roi-php-app__group-button:hover,
-.roi-php-app__group-button:focus-visible {
+.roi-calculator .roi-php-app__group-button:hover,
+.roi-calculator .roi-php-app__group-button:focus-visible {
     background: #eff6ff;
 }
 
-.roi-php-app__group-button.is-active {
+.roi-calculator .roi-php-app__group-button.is-active {
     color: #fff;
     background: #2563eb;
 }
 
-.roi-php-app__card {
+.roi-calculator .roi-php-app__card {
     overflow: hidden;
     border-radius: 0.5rem;
     background: #fff;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 
-.roi-php-app__tabs-bar {
+.roi-calculator .roi-php-app__tabs-bar {
     border-bottom: 1px solid #e5e7eb;
     display: flex;
     justify-content: space-between;
@@ -125,14 +180,14 @@ body {
     padding-inline: 1.5rem;
 }
 
-.roi-php-app__tabs {
+.roi-calculator .roi-php-app__tabs {
     display: flex;
     gap: 2rem;
     overflow-x: auto;
     margin-bottom: -1px;
 }
 
-.roi-php-app__tab {
+.roi-calculator .roi-php-app__tab {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -147,35 +202,35 @@ body {
     transition: color 150ms ease, border-color 150ms ease;
 }
 
-.roi-tab-icon {
+.roi-calculator .roi-tab-icon {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
 }
 
-.roi-php-app__tab:hover,
-.roi-php-app__tab:focus-visible {
+.roi-calculator .roi-php-app__tab:hover,
+.roi-calculator .roi-php-app__tab:focus-visible {
     color: #374151;
     border-bottom-color: #d1d5db;
 }
 
-.roi-php-app__tab.is-active {
+.roi-calculator .roi-php-app__tab.is-active {
     border-bottom-color: #3b82f6;
     color: #2563eb;
 }
 
-.roi-php-app__content {
+.roi-calculator .roi-php-app__content {
     padding: 1.5rem;
 }
 
-.roi-php-app__footer {
+.roi-calculator .roi-php-app__footer {
     background: #111827;
     color: #9ca3af;
     font-size: 0.875rem;
     margin-top: auto;
 }
 
-.roi-php-app__footer-inner {
+.roi-calculator .roi-php-app__footer-inner {
     max-width: 80rem;
     margin-inline: auto;
     padding: 1.25rem 1rem;
@@ -187,44 +242,44 @@ body {
 }
 
 @media (min-width: 640px) {
-    .roi-php-app__footer-inner { padding-inline: 1.5rem; }
+    .roi-calculator .roi-php-app__footer-inner { padding-inline: 1.5rem; }
 }
 
 @media (min-width: 1024px) {
-    .roi-php-app__footer-inner { padding-inline: 2rem; }
+    .roi-calculator .roi-php-app__footer-inner { padding-inline: 2rem; }
 }
 
-.roi-php-app__footer-inner p {
+.roi-calculator .roi-php-app__footer-inner p {
     margin: 0;
 }
 
-.roi-php-app__footer-inner a {
+.roi-calculator .roi-php-app__footer-inner a {
     color: #d1d5db;
     text-decoration: none;
 }
 
-.roi-php-app__footer-inner a:hover {
+.roi-calculator .roi-php-app__footer-inner a:hover {
     color: #fff;
 }
 
-.roi-php-app [hidden] {
+.roi-calculator [hidden] {
     display: none !important;
 }
 
 @media (max-width: 640px) {
-    .roi-php-app__container {
+    .roi-calculator .roi-php-app__container {
         padding: 1.25rem 0.75rem;
     }
 
-    .roi-php-app__tabs-bar {
+    .roi-calculator .roi-php-app__tabs-bar {
         padding-inline: 1rem;
     }
 
-    .roi-php-app__tabs {
+    .roi-calculator .roi-php-app__tabs {
         gap: 1.25rem;
     }
 
-    .roi-php-app__content {
+    .roi-calculator .roi-php-app__content {
         padding: 1rem;
     }
 }

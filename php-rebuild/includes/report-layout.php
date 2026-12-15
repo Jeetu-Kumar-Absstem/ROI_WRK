@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+function roi_report_assets_base(): string
+{
+    $custom = $GLOBALS['roiEmbedOptions']['assetsBase'] ?? 'assets';
+    return rtrim(is_string($custom) && $custom !== '' ? $custom : 'assets', '/');
+}
+
 /**
  * Renders the New PSA Plant print/PDF report shell matching src/components/ReportLayout.tsx.
  */
@@ -9,9 +15,10 @@ function roi_render_new_psa_report_shell(string $reportId, string $defaultTitle,
     $dateStr = date('j F Y');
     $safeId = htmlspecialchars($reportId, ENT_QUOTES, 'UTF-8');
     $safeTitle = htmlspecialchars($defaultTitle, ENT_QUOTES, 'UTF-8');
+    $letterheadSrc = htmlspecialchars(roi_report_assets_base() . '/letterhead.jpg.jpeg', ENT_QUOTES, 'UTF-8');
     ?>
     <div class="roi-print-report roi-print-report--new-psa" data-report-id="<?= $safeId ?>" data-letterhead="new-psa">
-        <img src="assets/letterhead.jpg.jpeg" alt="" class="roi-print-letterhead-img" aria-hidden="true">
+        <img src="<?= $letterheadSrc ?>" alt="" class="roi-print-letterhead-img" aria-hidden="true">
 
         <div class="roi-report-content">
             <div class="roi-print-page roi-print-page-1">
@@ -56,9 +63,10 @@ function roi_render_shield_report_shell(string $reportId, string $defaultTitle, 
 {
     $safeId = htmlspecialchars($reportId, ENT_QUOTES, 'UTF-8');
     $safeTitle = htmlspecialchars($defaultTitle, ENT_QUOTES, 'UTF-8');
+    $shieldSrc = htmlspecialchars(roi_report_assets_base() . '/absstem_shield_letterhead.jpg', ENT_QUOTES, 'UTF-8');
     ?>
     <div class="roi-print-report roi-print-report--shield" data-report-id="<?= $safeId ?>" data-letterhead="existing-psa-shield">
-        <img src="assets/absstem_shield_letterhead.jpg" alt="" class="roi-print-letterhead-img" aria-hidden="true">
+        <img src="<?= $shieldSrc ?>" alt="" class="roi-print-letterhead-img" aria-hidden="true">
 
         <div class="roi-report-content roi-report-content--shield">
             <div class="roi-print-page roi-print-page-1">

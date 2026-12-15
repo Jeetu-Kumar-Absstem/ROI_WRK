@@ -4,6 +4,7 @@ import {
     formatNumber,
     formatToLakhs,
     formatToLakhsVerbose,
+    resolveApiUrl,
 } from '../shared/formatters.js';
 import {
     renderBarChart,
@@ -199,7 +200,7 @@ function syncLargeFlowOptions(root, r) {
 async function calculate(root) {
     const form = root.querySelector('[data-calculator-form]');
     const payload = Object.fromEntries([...form.querySelectorAll('[data-input]')].map((input) => [input.name, input.value]));
-    const response = await fetch('api/calculate-liquid.php', {
+    const response = await fetch(resolveApiUrl(root, 'calculate-liquid.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
