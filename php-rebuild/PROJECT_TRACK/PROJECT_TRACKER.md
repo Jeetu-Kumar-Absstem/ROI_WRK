@@ -258,6 +258,12 @@ PHP Stage 10 Login, Create Account, Password Recovery & session auth completed 2
 - Gated `index.php` via PHP HttpOnly session (`$_SESSION['roi_auth']`) while keeping `.env` values strictly server-side (`absstem_php_config()` in `includes/config.php`).
 - Verified `php -l` on all PHP files, `node --check` on all JS files, `api/auth.php` status/validation responses, Playwright Chromium verification (`verify_auth.mjs` across Sign In, Create Account, Password Recovery, Eye/EyeOff toggles, validation alerts, desktop/mobile zero overflow, and visual screenshot match) with zero console errors.
 
+PHP Stage 11 Report letterhead foreground `<img>` & 3-page A4 print parity verified 2026-12-15:
+
+- Removed custom `.roi-print-page-footer` elements (`Absstem Technologies LLP | medo@absstem.com | 1800 3010 3394 | Page X of 3`) from `includes/report-layout.php` and `css/report.css`.
+- Replaced CSS `background-image` letterheads with real fixed `<img class="roi-print-letterhead-img">` (`assets/letterhead.jpg.jpeg` for `new-psa`, `assets/absstem_shield_letterhead.jpg` for `existing-psa-shield`) and transparent print section backgrounds so Chrome prints letterheads cleanly even when `Background graphics` is unchecked.
+- Made `Input Parameters` 2-column in print and tuned Page 2 SVG/table spacing in `css/report.css` and `js/shared/report.js` so all 6 calculators (`liquid`, `cylinders`, `any-psa`, `deoxo`, `shield-cmc1`, `shield-cmc2`) print cleanly to 3 A4 pages with `printBackground: false` and zero blank overflow pages.
+
 ## I. Decisions and changes
 
 | Date | Decision/change | Files | Reason / unresolved issue |
@@ -280,6 +286,7 @@ PHP Stage 10 Login, Create Account, Password Recovery & session auth completed 2
 | 2026-12-14 | Complete full catalog/formula parity, Maintenance CMC 1 & 2, reused assets, and dual-letterhead 3-page A4 print/PDF reports. | `php-rebuild/assets/*`, `data/deoxo-catalog.php`, `includes/report-layout.php`, `includes/cmc-calculation.php`, `api/calculate-cmc1.php`, `api/calculate-cmc2.php`, `js/shared/*`, `css/report.css`, `tests/formula-parity.test.php`, updated all 5 views/modules | Achieves visual, calculation, chart, interactive tooltip, and report/letterhead parity with React while preserving `.env` safety and keeping React/test-roi untouched. |
 | 2026-12-15 | Replace fixed-viewBox SVGs with unified Recharts-faithful pixel chart engine and full X/Y plot-area auto-hover cursor. | `php-rebuild/js/shared/charts.js`, `css/calculators.css`, `js/calculators/*.js`, `PROJECT_TRACK/13_RECHARTS_PARITY_AND_PLOT_AREA_HOVER_ENGINE.md` | Fixes blurred/downscaled chart fonts and delivers Recharts crosshair/band + floating tooltip anywhere inside X/Y plot axes. |
 | 2026-12-15 | Implement Login, Create Account, Password Recovery UI and server-side Supabase session proxy (`api/auth.php`). | `views/auth/login.php`, `views/auth/password-recovery.php`, `css/auth.css`, `js/auth.js`, `api/auth.php`, `index.php`, `js/app.js`, `PROJECT_TRACK/14_LOGIN_SIGNUP_RECOVERY_AND_SESSION_AUTH.md` | Matches `Login.tsx` & `PasswordRecovery.tsx` layout, validation, and session gating while keeping `.env` credentials strictly server-side. |
+| 2026-12-15 | Remove custom PDF page footer, render `<img>` letterheads for New PSA & Shield, and fit all 6 reports strictly to 3 A4 pages. | `includes/report-layout.php`, `css/report.css`, `js/shared/report.js`, `PROJECT_TRACK/15_REPORT_LETTERHEAD_AND_3_PAGE_PRINT_PARITY.md` | Eliminates unwanted footer text, guarantees Chrome Print shows letterheads without Background graphics, and fixes Liquid/CMC2 Page 3 overflow. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 

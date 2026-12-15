@@ -26,10 +26,10 @@ export function triggerPrintReport(calculatorRoot) {
  */
 export function renderStaticCostChartSvg(data, chartType = 'monthly') {
     const svgWidth = 680;
-    const height = 280;
+    const height = 240;
     const values = data.map((d) => (chartType === 'monthly' ? Number(d.monthlyCost || 0) : Number(d.annualCost || 0)));
     const maxValue = Math.max(...values, 1);
-    const padding = { top: 48, right: 30, bottom: 52, left: 76 };
+    const padding = { top: 44, right: 30, bottom: 40, left: 78 };
     const chartWidth = svgWidth - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
     const barGroupWidth = chartWidth / Math.max(1, data.length);
@@ -60,14 +60,14 @@ export function renderStaticCostChartSvg(data, chartType = 'monthly') {
         const shortName = item.label === 'Current Liquid Supply' ? 'Liquid Supply' : 'PSA System';
         return `
             <rect x="${x}" y="${barY}" width="${barWidth}" height="${barHeight}" fill="${barColor}" rx="2"/>
-            <text x="${x + barWidth / 2}" y="${padding.top + chartHeight + 20}" text-anchor="middle" font-size="11" fill="#555">${escapeHtml(shortName)}</text>
+            <text x="${x + barWidth / 2}" y="${padding.top + chartHeight + 18}" text-anchor="middle" font-size="11" fill="#555">${escapeHtml(shortName)}</text>
             <text x="${x + barWidth / 2}" y="${barY - 6}" text-anchor="middle" font-size="10" fill="${barColor}" font-weight="bold">${escapeHtml(formatInLakhsForPdf(value))}</text>
         `;
     }).join('');
 
     return `
         <svg viewBox="0 0 ${svgWidth} ${height}" class="roi-report-svg" role="img" aria-label="${escapeHtml(chartTitle)}">
-            <text x="${svgWidth / 2}" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">${escapeHtml(chartTitle)}</text>
+            <text x="${svgWidth / 2}" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">${escapeHtml(chartTitle)}</text>
             <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${padding.top + chartHeight}" stroke="#333" stroke-width="1.4"/>
             <line x1="${padding.left}" y1="${padding.top + chartHeight}" x2="${padding.left + chartWidth}" y2="${padding.top + chartHeight}" stroke="#333" stroke-width="1.4"/>
             ${ticksMarkup}
@@ -82,7 +82,7 @@ export function renderStaticCostChartSvg(data, chartType = 'monthly') {
  */
 export function renderStaticRoiLineChartSvg(data, breakEvenYearLabel = '', strokeColor = '#8884d8') {
     const svgWidth = 680;
-    const height = 270;
+    const height = 240;
     const values = data.map((d) => Number(d.cumulativeCashFlow || 0));
     const roiMin = Math.min(...values, 0);
     const roiMax = Math.max(...values, 1);
@@ -90,7 +90,7 @@ export function renderStaticRoiLineChartSvg(data, breakEvenYearLabel = '', strok
     const roiBuffer = roiRange * 0.05;
     const yMin = roiMin - roiBuffer;
     const yMax = roiMax + roiBuffer;
-    const padding = { top: 34, right: 30, bottom: 48, left: 76 };
+    const padding = { top: 30, right: 30, bottom: 40, left: 78 };
     const chartWidth = svgWidth - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
     const xScale = (idx) => (data.length <= 1 ? padding.left + chartWidth / 2 : padding.left + (idx / (data.length - 1)) * chartWidth);
