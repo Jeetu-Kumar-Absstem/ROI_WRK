@@ -1,8 +1,18 @@
 <?php
 declare(strict_types=1);
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'path' => '/',
+    ]);
+    session_start();
+}
+
 $applicationName = 'ABSSTEM ROI Calculator';
 $currentYear = date('Y');
+$isAuthenticated = !empty($_SESSION['roi_auth']['access_token']);
 ?>
 <!doctype html>
 <html lang="en">
@@ -12,18 +22,28 @@ $currentYear = date('Y');
     <meta name="description" content="Built by Absstem - Professional PSA gas system comparison tool for industrial applications with ROI analysis and cost optimization">
     <title><?= htmlspecialchars($applicationName, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/calculators.css">
     <link rel="stylesheet" href="css/report.css">
 </head>
 <body>
     <main class="roi-php-app" data-absstem-php-app>
-        <div class="roi-php-app__container">
+        <?php
+        require __DIR__ . '/views/auth/login.php';
+        require __DIR__ . '/views/auth/password-recovery.php';
+        ?>
+
+        <div class="roi-php-app__container" data-workspace-shell<?= $isAuthenticated ? '' : ' hidden' ?>>
             <section class="roi-php-app__group-selector" aria-label="Calculator groups">
                 <button type="button" class="roi-php-app__group-button is-active" data-group="new-psa">
                     If you are considering a new PSA plant
                 </button>
                 <button type="button" class="roi-php-app__group-button" data-group="existing-psa">
                     If you have an existing PSA plant
+                </button>
+                <button type="button" class="roi-php-app__signout" data-auth-logout>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    <span>Sign Out</span>
                 </button>
             </section>
 
@@ -65,7 +85,7 @@ $currentYear = date('Y');
             </section>
         </div>
 
-        <footer class="roi-php-app__footer">
+        <footer class="roi-php-app__footer"<?= $isAuthenticated ? '' : ' hidden' ?>>
             <div class="roi-php-app__footer-inner">
                 <p>© <?= htmlspecialchars($currentYear, ENT_QUOTES, 'UTF-8') ?> Absstem Technologies. All rights reserved.</p>
                 <a href="https://absstem.com/" target="_blank" rel="noreferrer">Visit absstem.com</a>

@@ -1,0 +1,450 @@
+.roi-php-app .roi-auth {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 34%),
+        linear-gradient(180deg, #f8fbff 0%, #eef4ff 45%, #f8fafc 100%);
+    font-family: 'Lufga', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+}
+
+.roi-php-app .roi-auth__grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(90deg, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+        linear-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+    background-size: 38px 38px;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.roi-php-app .roi-auth__container {
+    position: relative;
+    max-width: 80rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 2.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth__container {
+        padding: 2.5rem 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .roi-php-app .roi-auth__container {
+        padding: 2.5rem 2rem;
+    }
+}
+
+.roi-php-app .roi-auth__layout {
+    display: grid;
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .roi-php-app .roi-auth__layout {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+    }
+}
+
+.roi-php-app .roi-auth-hero {
+    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: #0f172a;
+    padding: 2rem 1.5rem;
+    color: #ffffff;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-hero {
+        padding: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .roi-php-app .roi-auth-hero {
+        padding: 2rem 2.5rem;
+    }
+}
+
+.roi-php-app .roi-auth-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    background: rgba(96, 165, 250, 0.1);
+    padding: 0.25rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #dbeafe;
+}
+
+.roi-php-app .roi-auth-hero__title {
+    margin: 1.5rem 0 0;
+    max-width: 36rem;
+    font-size: 2.25rem;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-hero__title {
+        font-size: 3rem;
+        line-height: 1.08;
+    }
+}
+
+.roi-php-app .roi-auth-hero__desc {
+    margin: 1.25rem 0 0;
+    max-width: 42rem;
+    font-size: 1rem;
+    line-height: 1.75rem;
+    color: #cbd5e1;
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-hero__desc {
+        font-size: 1.125rem;
+    }
+}
+
+.roi-php-app .roi-auth-hero__features {
+    margin-top: 2rem;
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-hero__features {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.roi-php-app .roi-auth-hero__feature {
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+}
+
+.roi-php-app .roi-auth-hero__feature-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.roi-php-app .roi-auth-hero__feature-text {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: #cbd5e1;
+}
+
+.roi-php-app .roi-auth-card {
+    border-radius: 2rem;
+    border: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1.5rem;
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(8px);
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-card {
+        padding: 2rem;
+    }
+}
+
+.roi-php-app .roi-auth-card--recovery {
+    width: 100%;
+    max-width: 36rem;
+    margin: 0 auto;
+}
+
+.roi-php-app .roi-auth-tabs {
+    margin-bottom: 1.5rem;
+    display: flex;
+    border-radius: 1rem;
+    background: #f1f5f9;
+    padding: 0.25rem;
+}
+
+.roi-php-app .roi-auth-tabs__btn {
+    flex: 1 1 0%;
+    border: 0;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-family: 'Lufga', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.roi-php-app .roi-auth-tabs__btn:hover {
+    color: #334155;
+}
+
+.roi-php-app .roi-auth-tabs__btn.is-active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.roi-php-app .roi-auth-card__title {
+    margin: 0;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.roi-php-app .roi-auth-card__desc {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: #475569;
+}
+
+.roi-php-app .roi-auth-alert {
+    margin-top: 1.5rem;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.roi-php-app .roi-auth-alert--success {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.roi-php-app .roi-auth-alert--error {
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.roi-php-app .roi-auth-form {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.roi-php-app .roi-auth-form--signup {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-form--signup {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .roi-php-app .roi-auth-span-2 {
+        grid-column: span 2 / span 2;
+    }
+}
+
+.roi-php-app .roi-auth-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #334155;
+}
+
+.roi-php-app .roi-auth-input {
+    margin-top: 0.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    padding: 0.75rem 0.9rem;
+    font-family: 'Lufga', sans-serif;
+    font-size: 0.9375rem;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.roi-php-app .roi-auth-input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(191, 219, 254, 0.7);
+}
+
+.roi-php-app .roi-auth-input-wrap {
+    position: relative;
+    margin-top: 0.5rem;
+}
+
+.roi-php-app .roi-auth-input-wrap .roi-auth-input {
+    margin-top: 0;
+    padding-right: 2.5rem;
+}
+
+.roi-php-app .roi-auth-eye {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition: color 150ms ease;
+}
+
+.roi-php-app .roi-auth-eye:hover {
+    color: #334155;
+}
+
+.roi-php-app .roi-auth-eye svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.roi-php-app .roi-auth-forgot-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.roi-php-app .roi-auth-forgot-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: 'Lufga', sans-serif;
+    font-size: 0.875rem;
+    color: #2563eb;
+    cursor: pointer;
+    transition: color 150ms ease, opacity 150ms ease;
+}
+
+.roi-php-app .roi-auth-forgot-btn:hover {
+    color: #1d4ed8;
+}
+
+.roi-php-app .roi-auth-forgot-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.roi-php-app .roi-auth-submit {
+    width: 100%;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #2563eb;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-family: 'Lufga', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.roi-php-app .roi-auth-submit:hover {
+    background: #1d4ed8;
+}
+
+.roi-php-app .roi-auth-submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.roi-php-app .roi-auth-recovery-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    padding: 0.25rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1d4ed8;
+}
+
+.roi-php-app .roi-auth-recovery-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .roi-php-app .roi-auth-recovery-actions {
+        flex-direction: row;
+    }
+    .roi-php-app .roi-auth-recovery-actions .roi-auth-submit {
+        flex: 1 1 0%;
+    }
+}
+
+.roi-php-app .roi-auth-back-btn {
+    border-radius: 0.75rem;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    padding: 0.75rem 1rem;
+    font-family: 'Lufga', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.roi-php-app .roi-auth-back-btn:hover {
+    background: #f8fafc;
+}
+
+/* Sign Out button in workspace header (App.tsx parity) */
+.roi-php-app .roi-php-app__signout {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    background: transparent;
+    padding: 0.4rem 0.5rem;
+    font-family: 'Lufga', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #6b7280;
+    cursor: pointer;
+    transition: color 150ms ease;
+}
+
+.roi-php-app .roi-php-app__signout:hover {
+    color: #374151;
+}
+
+.roi-php-app .roi-php-app__signout svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media print {
+    .roi-php-app .roi-auth,
+    .roi-php-app .roi-php-app__signout {
+        display: none !important;
+    }
+}

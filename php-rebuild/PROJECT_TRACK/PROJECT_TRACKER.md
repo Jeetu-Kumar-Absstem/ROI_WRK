@@ -153,7 +153,7 @@ No formulas were invented or changed in this audit. The PHP rebuild must add fix
 | React source | PHP target | Assets/styles | Status |
 |---|---|---|---|
 | `App.tsx` | `index.php` + `js/app.js` | `assets/fonts/Lufga-*.otf`, `css/app.css` | Implemented & tested |
-| `Login.tsx`, `PasswordRecovery.tsx` | Deferred auth forms | Lufga, Supabase browser auth | Deferred |
+| `Login.tsx`, `PasswordRecovery.tsx` | `views/auth/login.php`, `views/auth/password-recovery.php`, `api/auth.php`, `js/auth.js`, `css/auth.css` | Lufga, server-side Supabase Auth session | Implemented & tested |
 | `PSAVsLiquid.tsx` | `views/calculators/psa-vs-liquid.php` + `js/calculators/psa-vs-liquid.js` | standard letterhead, charts/report | Implemented & tested |
 | `PSAVsCylinders.tsx` | `views/calculators/psa-vs-cylinders.php` + `js/calculators/psa-vs-cylinders.js` | standard letterhead, charts/report | Implemented & tested |
 | `PSAVsAnyPSA.tsx` | `views/calculators/psa-vs-any-psa.php` + `js/calculators/psa-vs-any-psa.js` | standard letterhead, charts/report | Implemented & tested |
@@ -252,6 +252,12 @@ PHP Stage 9 Recharts pixel parity & full plot-area auto-hover chart upgrade comp
 - Implemented full X/Y plot-area cursor detection (`.roi-hover-capture`) across all 13 screen charts so hovering anywhere inside the axes snaps to the nearest column/point, shows Recharts vertical crosshair / column highlight band + activeDot halos, and renders the crisp floating `.roi-recharts-tooltip` box.
 - Verified with `node --check`, Playwright plot-area hover tests, visual screenshot comparison against `absstem.com/calculators/`, and zero console/page errors.
 
+PHP Stage 10 Login, Create Account, Password Recovery & session auth completed 2026-12-15:
+
+- Built `views/auth/login.php`, `views/auth/password-recovery.php`, `css/auth.css`, `js/auth.js`, and server-side `api/auth.php` matching `src/components/Login.tsx`, `src/components/PasswordRecovery.tsx`, and the `Sign Out` workspace control from `src/App.tsx`.
+- Gated `index.php` via PHP HttpOnly session (`$_SESSION['roi_auth']`) while keeping `.env` values strictly server-side (`absstem_php_config()` in `includes/config.php`).
+- Verified `php -l` on all PHP files, `node --check` on all JS files, `api/auth.php` status/validation responses, Playwright Chromium verification (`verify_auth.mjs` across Sign In, Create Account, Password Recovery, Eye/EyeOff toggles, validation alerts, desktop/mobile zero overflow, and visual screenshot match) with zero console errors.
+
 ## I. Decisions and changes
 
 | Date | Decision/change | Files | Reason / unresolved issue |
@@ -273,18 +279,19 @@ PHP Stage 9 Recharts pixel parity & full plot-area auto-hover chart upgrade comp
 | 2026-12-14 | Implement PSA Vs PSA + Deoxo with separate PHP calculation, API, view and JavaScript files. | `php-rebuild/includes/deoxo-calculation.php`, `api/calculate-deoxo.php`, `views/calculators/psa-vs-psa-deoxo.php`, `js/calculators/psa-vs-psa-deoxo.js`, `css/calculators.css` | Match the supplied Deoxo reference UI and React calculation outputs while keeping tab logic independently maintainable. |
 | 2026-12-14 | Complete full catalog/formula parity, Maintenance CMC 1 & 2, reused assets, and dual-letterhead 3-page A4 print/PDF reports. | `php-rebuild/assets/*`, `data/deoxo-catalog.php`, `includes/report-layout.php`, `includes/cmc-calculation.php`, `api/calculate-cmc1.php`, `api/calculate-cmc2.php`, `js/shared/*`, `css/report.css`, `tests/formula-parity.test.php`, updated all 5 views/modules | Achieves visual, calculation, chart, interactive tooltip, and report/letterhead parity with React while preserving `.env` safety and keeping React/test-roi untouched. |
 | 2026-12-15 | Replace fixed-viewBox SVGs with unified Recharts-faithful pixel chart engine and full X/Y plot-area auto-hover cursor. | `php-rebuild/js/shared/charts.js`, `css/calculators.css`, `js/calculators/*.js`, `PROJECT_TRACK/13_RECHARTS_PARITY_AND_PLOT_AREA_HOVER_ENGINE.md` | Fixes blurred/downscaled chart fonts and delivers Recharts crosshair/band + floating tooltip anywhere inside X/Y plot axes. |
+| 2026-12-15 | Implement Login, Create Account, Password Recovery UI and server-side Supabase session proxy (`api/auth.php`). | `views/auth/login.php`, `views/auth/password-recovery.php`, `css/auth.css`, `js/auth.js`, `api/auth.php`, `index.php`, `js/app.js`, `PROJECT_TRACK/14_LOGIN_SIGNUP_RECOVERY_AND_SESSION_AUTH.md` | Matches `Login.tsx` & `PasswordRecovery.tsx` layout, validation, and session gating while keeping `.env` credentials strictly server-side. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 
 ## J. Pending work and next steps
 
-Complete: initial audit, documentation setup, branch verification, PHP shell, shared matching/formatters/report/chart infrastructure, complete catalogs, PSA Vs Liquid, PSA Vs Cylinders, PSA Vs Any PSA, PSA Vs PSA + Deoxo, Maintenance (CMC Calculator 1 & CMC Calculator 2), dual-letterhead 3-page A4 PDF reports, reused Lufga/logo/letterhead assets, Recharts plot-area auto-hover graphs, formula parity test suite, and Chromium desktop/mobile acceptance suite.
+Complete: initial audit, documentation setup, branch verification, PHP shell, Login/Signup/Password Recovery UI and server-side Supabase Auth session flow, shared matching/formatters/report/chart infrastructure, complete catalogs, PSA Vs Liquid, PSA Vs Cylinders, PSA Vs Any PSA, PSA Vs PSA + Deoxo, Maintenance (CMC Calculator 1 & CMC Calculator 2), dual-letterhead 3-page A4 PDF reports, reused Lufga/logo/letterhead assets, Recharts plot-area auto-hover graphs, formula parity test suite, and Chromium desktop/mobile acceptance suite.
 
-Remaining: authentication/login/signup/recovery (intentionally deferred), live Supabase calculation/log operations, and WordPress/Astra shortcode embedding integration.
+Remaining: live Supabase calculation/log audit operations (optional telemetry) and WordPress/Astra shortcode embedding integration.
 
-Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS; deployed Edge Function CORS/configuration; whether recovery URL is WordPress-served; whether PHP may use a public Supabase JS client or must proxy selected operations.
+Known blockers/unknowns: live WordPress page/editor and shortcode placement; exact Supabase schema/RLS for optional `calculations`/`logs`; deployed Edge Function CORS/configuration; whether recovery redirect URL is WordPress-served.
 
-Exact next recommended task: confirm WordPress/Astra mount contract and Supabase RLS/auth redirect configuration before implementing the deferred login/signup layer.
+Exact next recommended task: verify live Supabase sign-in/signup against your active Supabase project credentials in `php-rebuild/.env` and confirm WordPress/Astra shortcode mount placement when ready to deploy.
 
 ## K. Instructions for the next AI agent
 
