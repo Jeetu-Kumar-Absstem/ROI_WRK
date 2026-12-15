@@ -487,6 +487,19 @@
         width: 100% !important;
     }
 
+    .roi-php-app .roi-print-report--shield .roi-report-svg.roi-shield-cmc1-svg {
+        max-height: 292px !important;
+    }
+
+    .roi-php-app .roi-print-report--shield .roi-report-svg.roi-shield-cmc2-svg {
+        max-height: 215px !important;
+    }
+
+    .roi-php-app .roi-print-report--shield .roi-report-section-box h3 {
+        font-size: 1rem !important;
+        margin-bottom: 0.45rem !important;
+    }
+
     .roi-php-app .roi-print-report .roi-deoxo-card.blue-card .roi-cost-total strong,
     .roi-php-app .roi-print-report .roi-deoxo-card.blue-card .roi-cost-total span {
         color: #1e40af !important;

@@ -145,30 +145,34 @@ function updateCmc1Report(view, meta, r, rows) {
     `;
 
     const barSvg = (() => {
-        const w = 640, h = 230, l = 68, rPad = 24, t = 20, b = 36, ch = h - t - b;
+        const w = 640, h = 290, l = 78, rPad = 24, t = 34, b = 44, ch = h - t - b;
         const vals = [r.current, r.cmcTotal];
-        const max = Math.max(1, ...vals) * 1.15;
+        const max = Math.max(1, ...vals) * 1.18;
         const py = (v) => t + ch - (v / max) * ch;
         const grid = [0, 1, 2, 3, 4].map((i) => {
             const y = t + (i * ch) / 4;
-            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="${l - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${escapeHtml(fmtK((max * (4 - i)) / 4))}</text>`;
+            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-dasharray="3,3"/><text x="${l - 10}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="500" fill="#1e293b">${escapeHtml(fmtK((max * (4 - i)) / 4))}</text>`;
         }).join('');
-        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg">${grid}<rect x="190" y="${py(vals[0])}" width="80" height="${Math.max(0, t + ch - py(vals[0]))}" rx="6" fill="#E24B4A"/><rect x="370" y="${py(vals[1])}" width="80" height="${Math.max(0, t + ch - py(vals[1]))}" rx="6" fill="#3B6D11"/><text x="230" y="${t + ch + 18}" text-anchor="middle" font-size="11" fill="#334155">Current Ad-hoc</text><text x="410" y="${t + ch + 18}" text-anchor="middle" font-size="11" fill="#334155">Under CMC</text></svg>`;
+        const axes = `<line x1="${l}" x2="${l}" y1="${t}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/><line x1="${l}" x2="${w - rPad}" y1="${t + ch}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/>`;
+        const legend = `<rect x="${l + 8}" y="8" width="12" height="12" rx="3" fill="#E24B4A"/><text x="${l + 25}" y="18" font-size="12" font-weight="600" fill="#1e293b">Current Ad-hoc</text><rect x="${l + 150}" y="8" width="12" height="12" rx="3" fill="#3B6D11"/><text x="${l + 167}" y="18" font-size="12" font-weight="600" fill="#1e293b">Under CMC</text>`;
+        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg roi-shield-cmc1-svg"><rect x="0" y="0" width="${w}" height="${h}" rx="8" fill="#ffffff" fill-opacity="0.82"/>${legend}${grid}${axes}<rect x="180" y="${py(vals[0])}" width="96" height="${Math.max(0, t + ch - py(vals[0]))}" rx="7" fill="#E24B4A"/><text x="228" y="${py(vals[0]) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">${escapeHtml(fmtCost(vals[0]))}</text><rect x="370" y="${py(vals[1])}" width="96" height="${Math.max(0, t + ch - py(vals[1]))}" rx="7" fill="#3B6D11"/><text x="418" y="${py(vals[1]) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">${escapeHtml(fmtCost(vals[1]))}</text><text x="228" y="${t + ch + 24}" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Current Ad-hoc</text><text x="418" y="${t + ch + 24}" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Under CMC</text></svg>`;
     })();
 
     const lineSvg = (() => {
-        const w = 640, h = 230, l = 68, rPad = 24, t = 20, b = 36, cw = w - l - rPad, ch = h - t - b;
+        const w = 640, h = 290, l = 78, rPad = 26, t = 34, b = 44, cw = w - l - rPad, ch = h - t - b;
         const rowsLine = r.lineChartData;
-        const max = Math.max(1, ...rowsLine.flatMap((d) => [d.current, d.cmc])) * 1.1;
+        const max = Math.max(1, ...rowsLine.flatMap((d) => [d.current, d.cmc])) * 1.12;
         const px = (i) => l + (i * cw) / Math.max(1, rowsLine.length - 1);
         const py = (v) => t + ch - (v / max) * ch;
         const grid = [0, 1, 2, 3, 4].map((i) => {
             const y = t + (i * ch) / 4;
-            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="${l - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
+            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-dasharray="3,3"/><text x="${l - 10}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="500" fill="#1e293b">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
         }).join('');
+        const axes = `<line x1="${l}" x2="${l}" y1="${t}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/><line x1="${l}" x2="${w - rPad}" y1="${t + ch}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/>`;
+        const legend = `<line x1="${l + 8}" x2="${l + 28}" y1="14" y2="14" stroke="#E24B4A" stroke-width="3.5"/><text x="${l + 34}" y="18" font-size="12" font-weight="600" fill="#1e293b">Current (${escapeHtml(fmtCost(r.current * 5))})</text><line x1="${l + 230}" x2="${l + 250}" y1="14" y2="14" stroke="#3B6D11" stroke-width="3.5"/><text x="${l + 256}" y="18" font-size="12" font-weight="600" fill="#1e293b">Under CMC (${escapeHtml(fmtCost(r.cmcTotal * 5))})</text>`;
         const p1 = rowsLine.map((d, i) => `${i ? 'L' : 'M'} ${px(i)} ${py(d.current)}`).join(' ');
         const p2 = rowsLine.map((d, i) => `${i ? 'L' : 'M'} ${px(i)} ${py(d.cmc)}`).join(' ');
-        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg">${grid}<path d="${p1}" fill="none" stroke="#E24B4A" stroke-width="3"/><path d="${p2}" fill="none" stroke="#3B6D11" stroke-width="3"/>${rowsLine.map((d, i) => `<circle cx="${px(i)}" cy="${py(d.current)}" r="3.5" fill="#E24B4A"/><circle cx="${px(i)}" cy="${py(d.cmc)}" r="3.5" fill="#3B6D11"/><text x="${px(i)}" y="${t + ch + 18}" text-anchor="middle" font-size="10" fill="#334155">${escapeHtml(d.year)}</text>`).join('')}</svg>`;
+        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg roi-shield-cmc1-svg"><rect x="0" y="0" width="${w}" height="${h}" rx="8" fill="#ffffff" fill-opacity="0.82"/>${legend}${grid}${axes}<path d="${p1}" fill="none" stroke="#E24B4A" stroke-width="3.5"/><path d="${p2}" fill="none" stroke="#3B6D11" stroke-width="3.5"/>${rowsLine.map((d, i) => `<circle cx="${px(i)}" cy="${py(d.current)}" r="4.5" fill="#E24B4A" stroke="#ffffff" stroke-width="1.5"/><circle cx="${px(i)}" cy="${py(d.cmc)}" r="4.5" fill="#3B6D11" stroke="#ffffff" stroke-width="1.5"/><text x="${px(i)}" y="${t + ch + 24}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">${escapeHtml(d.year)}</text>`).join('')}</svg>`;
     })();
 
     report.querySelector('[data-report-slot="page-2"]').innerHTML = `
@@ -359,31 +363,35 @@ function updateCmc2Report(view, meta, r) {
     `;
 
     const barSvg = (() => {
-        const w = 640, h = 210, l = 68, rPad = 24, t = 20, b = 34, ch = h - t - b;
+        const w = 640, h = 230, l = 76, rPad = 24, t = 28, b = 38, ch = h - t - b;
         const max = Math.max(1, r.yearlyOxygenCost, r.yearlyPSAGasCost + Math.max(0, r.yearlySaving)) * 1.15;
         const oxyH = Math.max(0, (r.yearlyOxygenCost / max) * ch);
         const psaH = Math.max(0, (r.yearlyPSAGasCost / max) * ch);
         const savH = Math.max(0, (Math.max(0, r.yearlySaving) / max) * ch);
         const grid = [0, 1, 2, 3, 4].map((i) => {
             const y = t + (i * ch) / 4;
-            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="${l - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
+            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-dasharray="3,3"/><text x="${l - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="500" fill="#1e293b">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
         }).join('');
-        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg">${grid}<rect x="180" y="${t + ch - oxyH}" width="90" height="${oxyH}" rx="6" fill="#E24B4A"/><rect x="370" y="${t + ch - psaH}" width="90" height="${psaH}" fill="#2563EB"/><rect x="370" y="${t + ch - psaH - savH}" width="90" height="${savH}" rx="6" fill="#EAB308"/><text x="225" y="${t + ch + 18}" text-anchor="middle" font-size="10" fill="#334155">Oxygen Current Year Cost</text><text x="415" y="${t + ch + 18}" text-anchor="middle" font-size="10" fill="#334155">PSA Operational + Savings</text></svg>`;
+        const axes = `<line x1="${l}" x2="${l}" y1="${t}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/><line x1="${l}" x2="${w - rPad}" y1="${t + ch}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/>`;
+        const legend = `<rect x="${l + 4}" y="6" width="10" height="10" rx="2" fill="#E24B4A"/><text x="${l + 18}" y="15" font-size="11" font-weight="600" fill="#1e293b">Oxygen Cost</text><rect x="${l + 118}" y="6" width="10" height="10" rx="2" fill="#2563EB"/><text x="${l + 132}" y="15" font-size="11" font-weight="600" fill="#1e293b">PSA Cost</text><rect x="${l + 212}" y="6" width="10" height="10" rx="2" fill="#EAB308"/><text x="${l + 226}" y="15" font-size="11" font-weight="600" fill="#1e293b">Savings</text>`;
+        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg roi-shield-cmc2-svg"><rect x="0" y="0" width="${w}" height="${h}" rx="8" fill="#ffffff" fill-opacity="0.82"/>${legend}${grid}${axes}<rect x="180" y="${t + ch - oxyH}" width="92" height="${oxyH}" rx="6" fill="#E24B4A"/><rect x="370" y="${t + ch - psaH}" width="92" height="${psaH}" fill="#2563EB"/><rect x="370" y="${t + ch - psaH - savH}" width="92" height="${savH}" rx="6" fill="#EAB308"/><text x="226" y="${t + ch + 22}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Oxygen Current Year Cost</text><text x="416" y="${t + ch + 22}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">PSA Operational + Savings</text></svg>`;
     })();
 
     const lineSvg = (() => {
-        const w = 640, h = 210, l = 68, rPad = 24, t = 20, b = 34, cw = w - l - rPad, ch = h - t - b;
+        const w = 640, h = 230, l = 76, rPad = 24, t = 28, b = 38, cw = w - l - rPad, ch = h - t - b;
         const rows = r.lineChartData;
         const max = Math.max(1, ...rows.flatMap((d) => [d.buy, d.psa])) * 1.1;
         const px = (i) => l + (i * cw) / Math.max(1, rows.length - 1);
         const py = (v) => t + ch - (v / max) * ch;
         const grid = [0, 1, 2, 3, 4].map((i) => {
             const y = t + (i * ch) / 4;
-            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="${l - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
+            return `<line x1="${l}" x2="${w - rPad}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-dasharray="3,3"/><text x="${l - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="500" fill="#1e293b">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
         }).join('');
+        const axes = `<line x1="${l}" x2="${l}" y1="${t}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/><line x1="${l}" x2="${w - rPad}" y1="${t + ch}" y2="${t + ch}" stroke="#475569" stroke-width="1.2"/>`;
+        const legend = `<line x1="${l + 4}" x2="${l + 22}" y1="11" y2="11" stroke="#E24B4A" stroke-width="3"/><text x="${l + 28}" y="15" font-size="11" font-weight="600" fill="#1e293b">Buy Oxygen</text><line x1="${l + 125}" x2="${l + 143}" y1="11" y2="11" stroke="#3B6D11" stroke-width="3"/><text x="${l + 149}" y="15" font-size="11" font-weight="600" fill="#1e293b">PSA plant total</text>`;
         const p1 = rows.map((d, i) => `${i ? 'L' : 'M'} ${px(i)} ${py(d.buy)}`).join(' ');
         const p2 = rows.map((d, i) => `${i ? 'L' : 'M'} ${px(i)} ${py(d.psa)}`).join(' ');
-        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg">${grid}<path d="${p1}" fill="none" stroke="#E24B4A" stroke-width="3"/><path d="${p2}" fill="none" stroke="#3B6D11" stroke-width="3"/>${rows.map((d, i) => `<circle cx="${px(i)}" cy="${py(d.buy)}" r="3" fill="#E24B4A"/><circle cx="${px(i)}" cy="${py(d.psa)}" r="3" fill="#3B6D11"/><text x="${px(i)}" y="${t + ch + 18}" text-anchor="middle" font-size="9" fill="#334155">${escapeHtml(d.label)}</text>`).join('')}</svg>`;
+        return `<svg viewBox="0 0 ${w} ${h}" class="roi-report-svg roi-shield-cmc2-svg"><rect x="0" y="0" width="${w}" height="${h}" rx="8" fill="#ffffff" fill-opacity="0.82"/>${legend}${grid}${axes}<path d="${p1}" fill="none" stroke="#E24B4A" stroke-width="3"/><path d="${p2}" fill="none" stroke="#3B6D11" stroke-width="3"/>${rows.map((d, i) => `<circle cx="${px(i)}" cy="${py(d.buy)}" r="3.5" fill="#E24B4A" stroke="#ffffff" stroke-width="1.2"/><circle cx="${px(i)}" cy="${py(d.psa)}" r="3.5" fill="#3B6D11" stroke="#ffffff" stroke-width="1.2"/><text x="${px(i)}" y="${t + ch + 21}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">${escapeHtml(d.label)}</text>`).join('')}</svg>`;
     })();
 
     report.querySelector('[data-report-slot="page-2"]').innerHTML = `
