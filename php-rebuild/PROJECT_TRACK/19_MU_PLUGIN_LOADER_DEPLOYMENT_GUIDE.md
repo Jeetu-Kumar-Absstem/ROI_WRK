@@ -25,7 +25,8 @@ public_html/
     ├── mu-plugins/
     │   └── absstem-roi-php-loader.php   (created manually on server)
     └── absstem-roi-php/
-        ├── .env                         (created manually on server; do not commit/publish publicly)
+        ├── .htaccess                    (blocks HTTP access to .env*, dotfiles, includes/, views/, data/, wordpress/, tests/, PROJECT_TRACK/)
+        ├── .env                         (created manually on server AFTER verifying .htaccess returns 403/404; never commit/publish)
         ├── wordpress/
         │   └── absstem-roi-php.php      (integration entry file loaded by MU-plugin)
         ├── includes/
@@ -104,33 +105,40 @@ ABSSTEM_SUPABASE_ANON_KEY=<your-supabase-anon-key>
 
 ---
 
-## 6. PHP Requirements & Permissions
+## 6. PHP Requirements, `.htaccess` Protection & Permissions
 - **PHP version**: PHP `8.1+` (uses `str_starts_with`, `str_contains`, typed functions, `json_encode(..., JSON_THROW_ON_ERROR)`).
 - **HTTPS transport**: PHP `curl` extension (recommended) or `openssl` PHP extension (or system `curl` executable enabled cleanly for `proc_open`).
 - **PHP sessions**: Writable session save path with cookies enabled (`HttpOnly`, `SameSite=Lax`, `Path=/`).
+- **Included root `.htaccess`**: `php-rebuild/.htaccess` (uploaded to `public_html/wp-content/absstem-roi-php/.htaccess`) blocks direct HTTP access to `.env`, `.env.*`, dotfiles, docs/logs, and internal directories (`includes/`, `views/`, `data/`, `wordpress/`, `tests/`, `PROJECT_TRACK/`) while allowing `api/`, `css/`, `js/`, and `assets/` without modifying the WordPress root `.htaccess`.
 - **Recommended file permissions**:
   - Directories: `0755`
-  - PHP/CSS/JS/asset files: `0644`
-  - `.env`: `0640` or `0600`, plus add an Apache/Nginx deny rule blocking direct HTTP `GET /wp-content/absstem-roi-php/.env` (and blocking `includes/`, `views/`, `data/`).
+  - PHP/CSS/JS/asset/`.htaccess` files: `0644`
+  - `.env`: `0640` (or `0600` if readable by PHP worker).
 
 ---
 
-## 7. Upload Sequence
-1. Upload the runtime contents of `php-rebuild/` (`wordpress/`, `includes/`, `api/`, `views/`, `data/`, `css/`, `js/`, `assets/`) into `public_html/wp-content/absstem-roi-php/`.
-2. Configure `public_html/wp-content/absstem-roi-php/.env` and verify HTTP access to `.env` is blocked.
-3. Upload the MU-plugin loader to `public_html/wp-content/mu-plugins/absstem-roi-php-loader.php`.
-4. Ensure the WordPress page with slug `roiCalculator` exists and contains `[absstem_roi_php_calculator]`.
-5. In WordPress Admin, open **Settings → Permalinks** and click **Save Changes** to register the `/roiCalculator/reset-password` rewrite rule.
+## 7. Upload & Hostinger Verification Sequence (Verify `.htaccess` BEFORE Uploading Secrets)
+1. Upload the runtime contents of `php-rebuild/` **including `.htaccess`** (`wordpress/`, `includes/`, `api/`, `views/`, `data/`, `css/`, `js/`, `assets/`, `.htaccess`) into `public_html/wp-content/absstem-roi-php/`. **Do not upload production `.env` secrets yet.**
+2. Create an empty/placeholder `public_html/wp-content/absstem-roi-php/.env` (or test dotfiles + internal files first) and **verify `.htaccess` enforcement on the actual Hostinger server before placing production secrets inside `.env`**:
+   - Request `https://<domain>/wp-content/absstem-roi-php/.env` directly → confirm **HTTP `403` or `404`** (must NOT return HTTP `200` or file contents).
+   - Request `https://<domain>/wp-content/absstem-roi-php/includes/config.php` directly → confirm **HTTP `403` or `404`** (must NOT return HTTP `200`).
+3. Only after confirming both `.env` and `includes/config.php` return `403`/`404` on Hostinger, populate `public_html/wp-content/absstem-roi-php/.env` with production values (`ABSSTEM_APP_ENV=production`, `ABSSTEM_SUPABASE_URL`, `ABSSTEM_SUPABASE_ANON_KEY`).
+4. Upload the MU-plugin loader to `public_html/wp-content/mu-plugins/absstem-roi-php-loader.php`.
+5. Ensure the WordPress page with slug `roiCalculator` exists and contains `[absstem_roi_php_calculator]`.
+6. In WordPress Admin, open **Settings → Permalinks** and click **Save Changes** to register the `/roiCalculator/reset-password` rewrite rule.
 
 ---
 
-## 8. Post-Deployment Verification Checklist (Live Server)
+## 8. Post-Deployment Verification Checklist (Live Hostinger Server)
+- [ ] **`.htaccess` `.env` block (CRITICAL — verify before adding secrets)**: Direct browser/`curl` request to `https://<domain>/wp-content/absstem-roi-php/.env` returns **403 or 404**.
+- [ ] **`.htaccess` internal PHP block**: Direct browser/`curl` request to `https://<domain>/wp-content/absstem-roi-php/includes/config.php` returns **403 or 404**.
+- [ ] **API endpoint functional**: `POST https://<domain>/wp-content/absstem-roi-php/api/calculate-liquid.php` with valid JSON payload returns **HTTP 200** JSON (`"ok": true`).
 - [ ] **Unrelated pages & React page**: Visit `/` and `/calculators/` → View Source confirms zero `/wp-content/absstem-roi-php/` `<link>`/`<script>` tags, and `/calculators/` still loads the existing React calculator normally.
 - [ ] **`/roiCalculator/` assets**: Loads `/wp-content/absstem-roi-php/css/{app,auth,calculators,report}.css` and `/wp-content/absstem-roi-php/js/app.js` (`type="module"`) with HTTP 200.
 - [ ] **Astra / Elementor / Consent isolation**: Site header, navigation, sidebar, cookie consent widget, and footer match the rest of the site with zero style shifts.
-- [ ] **Auth lifecycle**: Sign In, Create Account, Sign Out, Forgot Password email → `/roiCalculator/?mode=recovery` or `/roiCalculator/reset-password` → Update Password → redirect cleanly back to `/roiCalculator/`.
+- [ ] **Login & Auth lifecycle**: Sign In, Create Account, Sign Out, Forgot Password email → `/roiCalculator/?mode=recovery` or `/roiCalculator/reset-password` → Update Password → redirect cleanly back to `/roiCalculator/`.
 - [ ] **Calculators**: Verify PSA vs Liquid, PSA vs Cylinders, PSA vs Any PSA, PSA vs PSA + Deoxo, Maintenance CMC 1, and Maintenance CMC 2 update inputs, hover charts, and show no console errors.
-- [ ] **PDF download + Supabase + Email**: Click Download PDF while signed in with a non-`@absstem.com` email → confirms 3-page A4 `.pdf` download (`letterhead.jpg.jpeg` & `absstem_shield_letterhead.jpg`), row inserted in Supabase `calculations`, row inserted in `logs`, and Brevo email arrives with PDF attached.
+- [ ] **PDF export + Supabase + Email**: Click Download PDF while signed in with a non-`@absstem.com` email → confirms 3-page A4 `.pdf` download (`letterhead.jpg.jpeg` & `absstem_shield_letterhead.jpg`), row inserted in Supabase `calculations`, row inserted in `logs`, and Brevo email arrives with PDF attached.
 - [ ] **Unauthenticated security check**: Signed-out `POST /wp-content/absstem-roi-php/api/export-report.php` returns HTTP `401`.
 
 ---
