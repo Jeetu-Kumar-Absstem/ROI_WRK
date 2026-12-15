@@ -5,6 +5,10 @@ import {
     formatNumber,
     formatToLakhs,
 } from '../shared/formatters.js';
+import {
+    renderBarChart,
+    renderLineChart,
+} from '../shared/charts.js';
 import { triggerPrintReport } from '../shared/report.js';
 
 function getAutoSelectedPsaFlow(flowRequired, nitrogenRows) {
@@ -326,40 +330,6 @@ export function initPsaVsPsaDeoxo(root) {
             });
     };
 
-    const attachTooltips = () => {
-        let activeTip = null;
-        const clearTip = () => {
-            activeTip?.remove();
-            activeTip = null;
-        };
-        root.querySelectorAll('[data-deoxo-tip]').forEach((element) => {
-            const showTip = (clientX, clientY) => {
-                clearTip();
-                const lines = (element.dataset.deoxoTip || '').split('|');
-                const tip = document.createElement('div');
-                tip.className = 'roi-svg-tooltip-float';
-                tip.innerHTML = lines.map((line, idx) => `<div style="${idx === 0 ? 'font-weight:600;margin-bottom:3px;' : ''}">${escapeHtml(line)}</div>`).join('');
-                tip.style.left = `${clientX + 14}px`;
-                tip.style.top = `${clientY + 14}px`;
-                document.body.append(tip);
-                activeTip = tip;
-            };
-            element.addEventListener('mouseenter', (event) => showTip(event.clientX, event.clientY));
-            element.addEventListener('mousemove', (event) => {
-                if (activeTip) {
-                    activeTip.style.left = `${event.clientX + 14}px`;
-                    activeTip.style.top = `${event.clientY + 14}px`;
-                }
-            });
-            element.addEventListener('focus', () => {
-                const rect = element.getBoundingClientRect();
-                showTip(rect.left + rect.width / 2, rect.top);
-            });
-            element.addEventListener('mouseleave', clearTip);
-            element.addEventListener('blur', clearTip);
-        });
-    };
-
     const render = (payload, data) => {
         const { psa, deoxo, comparison } = data;
         const roiPct = comparison.roiPercentage !== null && comparison.roiPercentage !== undefined
@@ -431,12 +401,12 @@ export function initPsaVsPsaDeoxo(root) {
             <div class="roi-deoxo-chart-grid">
                 <div class="roi-deoxo-card">
                     <h3>10-Year Cumulative Cost Projection</h3>
-                    ${lineChart(comparison.yearlyData, 'screen-line')}
+                    <div class="roi-chart-wrap"><svg data-deoxo-chart="screen-line" role="img" aria-label="10-Year Cumulative Cost Projection"></svg></div>
                     <div class="roi-legend"><i class="blue"></i> Absstem PSA &nbsp; <i class="green"></i> Absstem PSA + Deoxo</div>
                 </div>
                 <div class="roi-deoxo-card">
                     <h3>Total Input Power Comparison (kW)</h3>
-                    ${powerChart(psa.totalInputPower, deoxo.totalInputPower, 'chart-bar-green', 'chart-bar-blue')}
+                    <div class="roi-chart-wrap"><svg data-deoxo-chart="screen-power" role="img" aria-label="Total Input Power Comparison (kW)"></svg></div>
                     <div class="roi-legend"><i class="green"></i> Absstem PSA &nbsp; <i class="blue"></i> Absstem PSA + Deoxo</div>
                 </div>
             </div>
@@ -460,7 +430,46 @@ export function initPsaVsPsaDeoxo(root) {
                 </div>
             </div>
         `;
-        attachTooltips();
+        renderLineChart(results.querySelector('[data-deoxo-chart="screen-line"]'), {
+            height: 400,
+            startAtZero: true,
+            xAxisLabel: 'Year',
+            labels: comparison.yearlyData.map((row) => String(row.year)),
+            series: [
+                { name: 'Absstem PSA', color: '#2563eb', strokeWidth: 3, values: comparison.yearlyData.map((row) => Number(row.absstemCost || 0)) },
+                { name: 'Absstem PSA + Deoxo', color: '#10b981', strokeWidth: 3, values: comparison.yearlyData.map((row) => Number(row.competitionCost || 0)) },
+            ],
+            yFormatter: formatToLakhs,
+            headroom: 1.12,
+            dotRadius: 3.5,
+            tooltipBuilder: (i) => {
+                const row = comparison.yearlyData[i];
+                return {
+                    header: `Year ${row.year}`,
+                    rows: [
+                        { name: 'Absstem PSA', color: '#2563eb', value: formatIndianCurrency(row.absstemCost) },
+                        { name: 'Absstem PSA + Deoxo', color: '#10b981', value: formatIndianCurrency(row.competitionCost) },
+                        { name: 'Cumulative Savings', color: '#059669', value: formatIndianCurrency(row.savings) },
+                    ],
+                };
+            },
+        });
+        renderBarChart(results.querySelector('[data-deoxo-chart="screen-power"]'), {
+            height: 400,
+            categories: ['Absstem PSA', 'Absstem PSA + Deoxo'],
+            series: [
+                {
+                    name: 'Input Power',
+                    color: (idx) => (idx === 0 ? '#10b981' : '#2563eb'),
+                    values: [Number(psa.totalInputPower || 0), Number(deoxo.totalInputPower || 0)],
+                },
+            ],
+            yFormatter: (v) => String(Math.round(v)),
+            valueFormatter: (v) => `${formatNumber(v)} kW`,
+            fixedStep: 50,
+            minAxisMax: 200,
+            barRadius: 12,
+        });
         updateDeoxoReport(root, {
             flowRequired: Number(payload.flowRequired),
             powerCostPerUnit: Number(payload.powerCostPerUnit),

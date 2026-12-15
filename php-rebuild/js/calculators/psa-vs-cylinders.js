@@ -7,6 +7,10 @@ import {
     formatPayback,
 } from '../shared/formatters.js';
 import {
+    renderBarChart,
+    renderLineChart,
+} from '../shared/charts.js';
+import {
     renderStaticRoiLineChartSvg,
     triggerPrintReport,
 } from '../shared/report.js';
@@ -19,119 +23,43 @@ const set = (root, key, value) => {
     if (node) node.textContent = value;
 };
 
-function tooltip(svg, x, y, lines) {
-    let group = svg.querySelector('.roi-svg-tooltip');
-    if (!group) {
-        svg.insertAdjacentHTML('beforeend', '<g class="roi-svg-tooltip"><rect></rect><text></text></g>');
-        group = svg.querySelector('.roi-svg-tooltip');
-    }
-    const text = group.querySelector('text');
-    const width = Math.max(...lines.map((line) => line.length)) * 6.4 + 22;
-    const clampedX = Math.max(10, Math.min(440 - width, x));
-    text.innerHTML = lines.map((line, i) => `<tspan x="${clampedX + 10}" dy="${i ? 16 : 0}">${escapeHtml(line)}</tspan>`).join('');
-    group.querySelector('rect').setAttribute('x', String(clampedX));
-    group.querySelector('rect').setAttribute('y', String(y));
-    group.querySelector('rect').setAttribute('width', String(width));
-    group.querySelector('rect').setAttribute('height', String(lines.length * 16 + 12));
-    text.setAttribute('x', String(clampedX + 10));
-    text.setAttribute('y', String(y + 20));
-    group.removeAttribute('hidden');
-}
-
-function hideTooltip(svg) {
-    svg?.querySelector('.roi-svg-tooltip')?.setAttribute('hidden', 'hidden');
-}
-
 function drawDualCostChart(svg, data) {
-    if (!svg) return;
-    const cylinderMax = Math.max(1, ...data.map((item) => item.cylinderSystem));
-    const psaMax = Math.max(1, ...data.map((item) => item.psaSystem));
-    const base = 182;
-    const height = 156;
-    const x = [150, 315];
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = base - i * 39;
-        return `<line x1="56" x2="404" y1="${y}" y2="${y}"/><text x="50" y="${y + 4}" text-anchor="end">${escapeHtml(formatAxisINRShort((cylinderMax * 1.2 * i) / 4))}</text><text x="410" y="${y + 4}" text-anchor="start">${escapeHtml(formatAxisINRShort((psaMax * 1.2 * i) / 4))}</text>`;
-    }).join('')}</g>`;
-    data.forEach((item, index) => {
-        const cx = x[index];
-        const cylinderHeight = Math.max(0, (item.cylinderSystem / (cylinderMax * 1.2)) * height);
-        const psaHeight = Math.max(0, (item.psaSystem / (psaMax * 1.2)) * height);
-        svg.insertAdjacentHTML(
-            'beforeend',
-            `<rect tabindex="0" data-cylinder-chart-index="${index}" class="roi-bar roi-bar--blue" x="${cx - 32}" y="${base - cylinderHeight}" width="26" height="${cylinderHeight}"/><rect tabindex="0" data-cylinder-chart-index="${index}" class="roi-bar roi-bar--green" x="${cx + 4}" y="${base - psaHeight}" width="26" height="${psaHeight}"/><text x="${cx}" y="207" text-anchor="middle">${escapeHtml(item.label)}</text>`
-        );
+    if (!svg || !data.length) return;
+    renderBarChart(svg, {
+        height: 300,
+        categories: data.map((item) => item.label),
+        series: [
+            { name: 'Cylinder System', color: '#3b82f6', yAxis: 'left', values: data.map((item) => Number(item.cylinderSystem || 0)) },
+            { name: 'PSA System', color: '#10b981', yAxis: 'right', values: data.map((item) => Number(item.psaSystem || 0)) },
+        ],
+        yFormatter: formatAxisINRShort,
+        rightAxis: { formatter: formatAxisINRShort },
+        valueFormatter: formatIndianCurrency,
+        headroom: 1.2,
+        rightHeadroom: 1.2,
+        barRadius: 0,
     });
-    svg.querySelectorAll('[data-cylinder-chart-index]').forEach((bar) => {
-        const index = Number(bar.dataset.cylinderChartIndex);
-        const enter = () => {
-            svg.querySelectorAll(`[data-cylinder-chart-index="${index}"]`).forEach((node) => node.classList.add('is-hovered'));
-            tooltip(svg, Number(bar.getAttribute('x')) + 30, 24, [
-                data[index].label,
-                `Cylinder System: ${formatIndianCurrency(data[index].cylinderSystem)}`,
-                `PSA System: ${formatIndianCurrency(data[index].psaSystem)}`,
-            ]);
-        };
-        const leave = () => {
-            svg.querySelectorAll(`[data-cylinder-chart-index="${index}"]`).forEach((node) => node.classList.remove('is-hovered'));
-            hideTooltip(svg);
-        };
-        bar.addEventListener('mouseenter', enter);
-        bar.addEventListener('focus', enter);
-        bar.addEventListener('mouseleave', leave);
-        bar.addEventListener('blur', leave);
-    });
-    svg.addEventListener('mouseleave', () => hideTooltip(svg));
 }
 
 function drawRoiChart(svg, data) {
     if (!svg || !data.length) return;
-    const values = data.map((item) => Number(item.cumulativeCashFlow));
-    const min = Math.min(0, ...values);
-    const max = Math.max(1, ...values);
-    const top = 22;
-    const height = 156;
-    const left = 56;
-    const width = 380;
-    const point = (value, index) => `${left + (index * width) / Math.max(1, data.length - 1)},${top + ((max - value) * height) / Math.max(1, max - min)}`;
-    const zeroY = top + ((max - 0) * height) / Math.max(1, max - min);
-    const zeroLine = zeroY >= top && zeroY <= top + height
-        ? `<line class="roi-break-even" x1="${left}" x2="436" y1="${zeroY}" y2="${zeroY}"/>`
-        : '';
-    const xTicks = data.map((_, i) => {
-        if (i % 2 !== 0 && i !== data.length - 1) return '';
-        const xPos = left + (i * width) / Math.max(1, data.length - 1);
-        return `<text x="${xPos}" y="207" text-anchor="middle">Year ${i + 1}</text>`;
-    }).join('');
-
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = top + (i * height) / 4;
-        const value = max - ((max - min) * i) / 4;
-        return `<line x1="${left}" x2="436" y1="${y}" y2="${y}"/><text x="50" y="${y + 4}" text-anchor="end">${escapeHtml(formatAxisINRShort(value))}</text>`;
-    }).join('')}</g>${zeroLine}<polyline class="roi-line" points="${values.map(point).join(' ')}"/>${values.map((value, index) => {
-        const [cx, cy] = point(value, index).split(',');
-        return `<circle tabindex="0" data-cylinder-roi-index="${index}" class="roi-point" cx="${cx}" cy="${cy}" r="4"/>`;
-    }).join('')}${xTicks}`;
-
-    svg.querySelectorAll('[data-cylinder-roi-index]').forEach((dot) => {
-        const index = Number(dot.dataset.cylinderRoiIndex);
-        const enter = () => {
-            dot.classList.add('is-hovered');
-            tooltip(svg, Number(dot.getAttribute('cx')) + 8, 24, [
-                `Year ${index + 1}`,
-                `Cumulative Cash Flow: ${formatIndianCurrency(values[index])}`,
-            ]);
-        };
-        const leave = () => {
-            dot.classList.remove('is-hovered');
-            hideTooltip(svg);
-        };
-        dot.addEventListener('mouseenter', enter);
-        dot.addEventListener('focus', enter);
-        dot.addEventListener('mouseleave', leave);
-        dot.addEventListener('blur', leave);
+    renderLineChart(svg, {
+        height: 300,
+        labels: data.map((_, i) => `Year ${i + 1}`),
+        series: [
+            {
+                name: 'Cumulative Cash Flow',
+                color: '#8884d8',
+                strokeWidth: 3,
+                values: data.map((item) => Number(item.cumulativeCashFlow || 0)),
+            },
+        ],
+        yFormatter: formatAxisINRShort,
+        valueFormatter: formatIndianCurrency,
+        domainBuffer: 0.05,
+        showZeroReference: true,
+        dotRadius: 3.5,
     });
-    svg.addEventListener('mouseleave', () => hideTooltip(svg));
 }
 
 function renderReportDualCostSvg(data) {

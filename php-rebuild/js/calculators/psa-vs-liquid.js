@@ -6,6 +6,10 @@ import {
     formatToLakhsVerbose,
 } from '../shared/formatters.js';
 import {
+    renderBarChart,
+    renderLineChart,
+} from '../shared/charts.js';
+import {
     renderStaticCostChartSvg,
     renderStaticRoiLineChartSvg,
     triggerPrintReport,
@@ -19,129 +23,42 @@ const set = (root, key, value) => {
     if (el) el.textContent = value;
 };
 
-function showChartTooltip(svg, x, y, lines) {
-    let tooltip = svg.querySelector('.roi-svg-tooltip');
-    if (!tooltip) {
-        svg.insertAdjacentHTML('beforeend', '<g class="roi-svg-tooltip" aria-live="polite"><rect></rect><text></text></g>');
-        tooltip = svg.querySelector('.roi-svg-tooltip');
-    }
-    const text = tooltip.querySelector('text');
-    text.innerHTML = lines.map((line, index) => `<tspan x="${x + 10}" dy="${index ? 16 : 0}">${escapeHtml(line)}</tspan>`).join('');
-    const width = Math.max(...lines.map((line) => line.length)) * 6.4 + 22;
-    const clampedX = Math.max(10, Math.min(440 - width, x));
-    text.innerHTML = lines.map((line, index) => `<tspan x="${clampedX + 10}" dy="${index ? 16 : 0}">${escapeHtml(line)}</tspan>`).join('');
-    tooltip.querySelector('rect').setAttribute('x', String(clampedX));
-    tooltip.querySelector('rect').setAttribute('y', String(y));
-    tooltip.querySelector('rect').setAttribute('width', String(width));
-    tooltip.querySelector('rect').setAttribute('height', String(lines.length * 16 + 12));
-    text.setAttribute('x', String(clampedX + 10));
-    text.setAttribute('y', String(y + 20));
-    tooltip.removeAttribute('hidden');
-}
-
-function hideChartTooltip(svg) {
-    const tooltip = svg?.querySelector('.roi-svg-tooltip');
-    if (tooltip) tooltip.setAttribute('hidden', 'hidden');
-}
-
 function drawCostChart(svg, data) {
-    if (!svg) return;
-    const max = Math.max(1, ...data.flatMap((item) => [item.monthlyCost, item.annualCost]));
-    const chartMax = Math.ceil(max / 15000000) * 15000000 || max;
-    const x = [145, 330];
-    const base = 182;
-    const scale = 156 / chartMax;
-    const labels = [0, 1, 2, 3, 4].map((i) => (chartMax * i) / 4);
-    svg.innerHTML = `<g class="roi-chart-grid">${labels.map((value, i) => {
-        const y = base - i * 39;
-        return `<line x1="56" x2="438" y1="${y}" y2="${y}"/><text x="50" y="${y + 4}" text-anchor="end">${escapeHtml(formatToLakhs(value))}</text>`;
-    }).join('')}</g>`;
-    data.forEach((item, i) => {
-        const cx = x[i];
-        const mh = Math.max(0, item.monthlyCost * scale);
-        const ah = Math.max(0, item.annualCost * scale);
-        svg.insertAdjacentHTML(
-            'beforeend',
-            `<rect tabindex="0" data-chart-index="${i}" class="roi-bar roi-bar--blue" x="${cx - 32}" y="${base - mh}" width="26" height="${mh}"/><rect tabindex="0" data-chart-index="${i}" class="roi-bar roi-bar--green" x="${cx + 2}" y="${base - ah}" width="26" height="${ah}"/><text x="${cx}" y="207" text-anchor="middle">${i ? 'Proposed PSA System' : 'Current Liquid Supply'}</text>`
-        );
+    if (!svg || !data.length) return;
+    renderBarChart(svg, {
+        height: 300,
+        categories: data.map((_, i) => (i ? 'Proposed PSA System' : 'Current Liquid Supply')),
+        series: [
+            { name: 'Monthly Cost', color: '#3b82f6', values: data.map((item) => Number(item.monthlyCost || 0)) },
+            { name: 'Annual Cost', color: '#10b981', values: data.map((item) => Number(item.annualCost || 0)) },
+        ],
+        yFormatter: formatToLakhs,
+        valueFormatter: formatIndianCurrency,
+        headroom: 1.15,
+        barRadius: 0,
     });
-    svg.querySelectorAll('[data-chart-index]').forEach((bar) => {
-        const index = Number(bar.dataset.chartIndex);
-        const item = data[index];
-        const enter = () => {
-            svg.querySelectorAll(`[data-chart-index="${index}"]`).forEach((node) => node.classList.add('is-hovered'));
-            showChartTooltip(svg, Number(bar.getAttribute('x')) + 30, 24, [
-                item.label,
-                `Monthly Cost: ${formatIndianCurrency(item.monthlyCost)}`,
-                `Annual Cost: ${formatIndianCurrency(item.annualCost)}`,
-            ]);
-        };
-        const leave = () => {
-            svg.querySelectorAll(`[data-chart-index="${index}"]`).forEach((node) => node.classList.remove('is-hovered'));
-            hideChartTooltip(svg);
-        };
-        bar.addEventListener('mouseenter', enter);
-        bar.addEventListener('focus', enter);
-        bar.addEventListener('mouseleave', leave);
-        bar.addEventListener('blur', leave);
-    });
-    svg.addEventListener('mouseleave', () => hideChartTooltip(svg));
 }
 
 function drawRoiChart(svg, data) {
     if (!svg || !data.length) return;
-    const values = data.map((item) => Number(item.cumulativeCashFlow));
-    const minVal = Math.min(...values);
-    const maxVal = Math.max(...values);
-    const range = Math.max(maxVal - minVal, 1);
-    const buffer = range * 0.05;
-    const min = minVal - buffer;
-    const max = maxVal + buffer;
-    const w = 382;
-    const h = 156;
-    const left = 56;
-    const top = 20;
-    const point = (value, index) => `${left + index * (w / Math.max(1, data.length - 1))},${top + ((max - value) * h) / (max - min)}`;
-    const zeroY = top + ((max - 0) * h) / (max - min);
-    const zeroLine = zeroY >= top && zeroY <= top + h
-        ? `<line class="roi-break-even" x1="${left}" x2="438" y1="${zeroY}" y2="${zeroY}"/><text class="roi-break-even-label" x="436" y="${zeroY - 5}" text-anchor="end">Break-even</text>`
-        : '';
-
-    const xTicks = data.map((_, i) => {
-        if (i % 2 !== 0 && i !== data.length - 1) return '';
-        const xPos = left + i * (w / Math.max(1, data.length - 1));
-        return `<text x="${xPos}" y="207" text-anchor="middle">Year ${i + 1}</text>`;
-    }).join('');
-
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = top + (i * h) / 4;
-        const value = max - ((max - min) * i) / 4;
-        return `<line x1="${left}" x2="438" y1="${y}" y2="${y}"/><text x="50" y="${y + 4}" text-anchor="end">${escapeHtml(formatToLakhs(value))}</text>`;
-    }).join('')}</g>${zeroLine}<polyline class="roi-line" points="${values.map(point).join(' ')}"/>${values.map((v, i) => {
-        const [cx, cy] = point(v, i).split(',');
-        return `<circle tabindex="0" data-roi-index="${i}" class="roi-point" cx="${cx}" cy="${cy}" r="4"/>`;
-    }).join('')}${xTicks}`;
-
-    svg.querySelectorAll('[data-roi-index]').forEach((dot) => {
-        const index = Number(dot.dataset.roiIndex);
-        const enter = () => {
-            dot.classList.add('is-hovered');
-            const x = Number(dot.getAttribute('cx'));
-            showChartTooltip(svg, x + 8, 24, [
-                `Year ${index + 1}`,
-                `Cumulative Cash Flow: ${formatToLakhsVerbose(values[index])}`,
-            ]);
-        };
-        const leave = () => {
-            dot.classList.remove('is-hovered');
-            hideChartTooltip(svg);
-        };
-        dot.addEventListener('mouseenter', enter);
-        dot.addEventListener('focus', enter);
-        dot.addEventListener('mouseleave', leave);
-        dot.addEventListener('blur', leave);
+    renderLineChart(svg, {
+        height: 300,
+        labels: data.map((_, i) => `Year ${i + 1}`),
+        series: [
+            {
+                name: 'Cumulative Cash Flow',
+                color: '#8884d8',
+                strokeWidth: 3,
+                values: data.map((item) => Number(item.cumulativeCashFlow || 0)),
+            },
+        ],
+        yFormatter: formatToLakhs,
+        valueFormatter: formatToLakhsVerbose,
+        domainBuffer: 0.05,
+        showZeroReference: true,
+        zeroReferenceLabel: 'Break-even',
+        dotRadius: 4,
     });
-    svg.addEventListener('mouseleave', () => hideChartTooltip(svg));
 }
 
 function updateReport(root, payload, r) {

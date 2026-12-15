@@ -246,6 +246,12 @@ PHP Stage 8 full parity, Maintenance (CMC 1 & 2), and dual-letterhead PDF report
 - Implemented complete Maintenance / CMC Calculator 1 and CMC Calculator 2 backends, views, interactive SVG charts, breakdown/calculation tables, and Shield letterhead reports.
 - Verified 23 PHP files with `php -l`, all JS modules with `node --check`, 13 PHP formula parity test groups (`php-rebuild/tests/formula-parity.test.php`), 9 JS flow-matching checks, and full Playwright Chromium verification (default & modified inputs, Oxygen/Nitrogen, Hydrogen/Ammonia, tooltips, desktop/mobile zero overflow, and 3-page A4 PDF exports for both New PSA and Existing PSA Shield letterheads) with zero console errors.
 
+PHP Stage 9 Recharts pixel parity & full plot-area auto-hover chart upgrade completed 2026-12-15:
+
+- Built `php-rebuild/js/shared/charts.js` (`renderBarChart`, `renderLineChart`, `renderPieChart`) with `ResizeObserver` 1:1 pixel rendering, Recharts-style nice Y-axis ticks, non-overlapping X-axis tick spacing/wrapping, smooth monotone curves, horizontal/vertical dashed Cartesian gridlines, and crisp solid axis lines + ticks.
+- Implemented full X/Y plot-area cursor detection (`.roi-hover-capture`) across all 13 screen charts so hovering anywhere inside the axes snaps to the nearest column/point, shows Recharts vertical crosshair / column highlight band + activeDot halos, and renders the crisp floating `.roi-recharts-tooltip` box.
+- Verified with `node --check`, Playwright plot-area hover tests, visual screenshot comparison against `absstem.com/calculators/`, and zero console/page errors.
+
 ## I. Decisions and changes
 
 | Date | Decision/change | Files | Reason / unresolved issue |
@@ -266,12 +272,13 @@ PHP Stage 8 full parity, Maintenance (CMC 1 & 2), and dual-letterhead PDF report
 | 2026-12-14 | Implement PSA Vs Any PSA with the audited model selection and competitor comparison behavior. | `php-rebuild/includes/any-psa-calculation.php`, `api/calculate-any-psa.php`, `views/calculators/psa-vs-any-psa.php`, `js/calculators/psa-vs-any-psa.js` | Preserve the React blank-model state, automatic compressor matching and lifecycle comparison before moving to Deoxo. |
 | 2026-12-14 | Implement PSA Vs PSA + Deoxo with separate PHP calculation, API, view and JavaScript files. | `php-rebuild/includes/deoxo-calculation.php`, `api/calculate-deoxo.php`, `views/calculators/psa-vs-psa-deoxo.php`, `js/calculators/psa-vs-psa-deoxo.js`, `css/calculators.css` | Match the supplied Deoxo reference UI and React calculation outputs while keeping tab logic independently maintainable. |
 | 2026-12-14 | Complete full catalog/formula parity, Maintenance CMC 1 & 2, reused assets, and dual-letterhead 3-page A4 print/PDF reports. | `php-rebuild/assets/*`, `data/deoxo-catalog.php`, `includes/report-layout.php`, `includes/cmc-calculation.php`, `api/calculate-cmc1.php`, `api/calculate-cmc2.php`, `js/shared/*`, `css/report.css`, `tests/formula-parity.test.php`, updated all 5 views/modules | Achieves visual, calculation, chart, interactive tooltip, and report/letterhead parity with React while preserving `.env` safety and keeping React/test-roi untouched. |
+| 2026-12-15 | Replace fixed-viewBox SVGs with unified Recharts-faithful pixel chart engine and full X/Y plot-area auto-hover cursor. | `php-rebuild/js/shared/charts.js`, `css/calculators.css`, `js/calculators/*.js`, `PROJECT_TRACK/13_RECHARTS_PARITY_AND_PLOT_AREA_HOVER_ENGINE.md` | Fixes blurred/downscaled chart fonts and delivers Recharts crosshair/band + floating tooltip anywhere inside X/Y plot axes. |
 
 Historical decisions from `Deployment/` reports are preserved in those reports and summarized here; they are not erased or replaced.
 
 ## J. Pending work and next steps
 
-Complete: initial audit, documentation setup, branch verification, PHP shell, shared matching/formatters/report infrastructure, complete catalogs, PSA Vs Liquid, PSA Vs Cylinders, PSA Vs Any PSA, PSA Vs PSA + Deoxo, Maintenance (CMC Calculator 1 & CMC Calculator 2), dual-letterhead 3-page A4 PDF reports, reused Lufga/logo/letterhead assets, formula parity test suite, and Chromium desktop/mobile acceptance suite.
+Complete: initial audit, documentation setup, branch verification, PHP shell, shared matching/formatters/report/chart infrastructure, complete catalogs, PSA Vs Liquid, PSA Vs Cylinders, PSA Vs Any PSA, PSA Vs PSA + Deoxo, Maintenance (CMC Calculator 1 & CMC Calculator 2), dual-letterhead 3-page A4 PDF reports, reused Lufga/logo/letterhead assets, Recharts plot-area auto-hover graphs, formula parity test suite, and Chromium desktop/mobile acceptance suite.
 
 Remaining: authentication/login/signup/recovery (intentionally deferred), live Supabase calculation/log operations, and WordPress/Astra shortcode embedding integration.
 

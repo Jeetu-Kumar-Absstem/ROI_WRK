@@ -6,93 +6,58 @@ import {
     fmtLakh,
     formatNumber,
 } from '../shared/formatters.js';
+import {
+    renderBarChart,
+    renderLineChart,
+} from '../shared/charts.js';
 import { triggerPrintReport } from '../shared/report.js';
 
 const UNIT_DISPLAY = { Nm3: 'Nm³', Sm3: 'Sm³', Liters: 'Liters', Kg: 'Kg' };
 
-function svgTooltip(svg, x, y, lines) {
-    let group = svg.querySelector('.roi-svg-tooltip');
-    if (!group) {
-        svg.insertAdjacentHTML('beforeend', '<g class="roi-svg-tooltip"><rect></rect><text></text></g>');
-        group = svg.querySelector('.roi-svg-tooltip');
-    }
-    const text = group.querySelector('text');
-    const width = Math.max(...lines.map((l) => l.length)) * 6.5 + 22;
-    const clampedX = Math.max(10, Math.min(440 - width, x));
-    text.innerHTML = lines.map((l, i) => `<tspan x="${clampedX + 10}" dy="${i ? 16 : 0}">${escapeHtml(l)}</tspan>`).join('');
-    group.querySelector('rect').setAttribute('x', String(clampedX));
-    group.querySelector('rect').setAttribute('y', String(y));
-    group.querySelector('rect').setAttribute('width', String(width));
-    group.querySelector('rect').setAttribute('height', String(lines.length * 16 + 12));
-    text.setAttribute('x', String(clampedX + 10));
-    text.setAttribute('y', String(y + 20));
-    group.removeAttribute('hidden');
-}
-
-function hideSvgTooltip(svg) {
-    svg?.querySelector('.roi-svg-tooltip')?.setAttribute('hidden', 'hidden');
-}
-
 function drawCmc1Bar(svg, chartData) {
-    if (!svg) return;
-    const vals = [Number(chartData[0]?.current || 0), Number(chartData[1]?.cmc || 0)];
-    const max = Math.max(1, ...vals) * 1.15;
-    const base = 182, height = 152, left = 64, right = 436;
-    const x = [145, 295];
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = base - (i * height) / 4;
-        return `<line x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="${left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(fmtK((max * i) / 4))}</text>`;
-    }).join('')}</g>${vals.map((val, i) => {
-        const h = Math.max(0, (val / max) * height);
-        const fill = i === 0 ? '#E24B4A' : '#3B6D11';
-        const label = i === 0 ? 'Current Ad-hoc' : 'Under CMC';
-        return `<rect tabindex="0" data-cmc1-bar="${i}" x="${x[i]}" y="${base - h}" width="56" height="${h}" rx="6" fill="${fill}" class="roi-bar"/><text x="${x[i] + 28}" y="206" text-anchor="middle">${label}</text>`;
-    }).join('')}`;
-    svg.querySelectorAll('[data-cmc1-bar]').forEach((bar) => {
-        const i = Number(bar.dataset.cmc1Bar);
-        const enter = () => svgTooltip(svg, Number(bar.getAttribute('x')) + 10, 22, [
-            i === 0 ? 'Current ad-hoc cost' : 'Under CMC',
-            fmtCost(vals[i]),
-        ]);
-        const leave = () => hideSvgTooltip(svg);
-        bar.addEventListener('mouseenter', enter);
-        bar.addEventListener('focus', enter);
-        bar.addEventListener('mouseleave', leave);
-        bar.addEventListener('blur', leave);
+    if (!svg || !chartData?.length) return;
+    renderBarChart(svg, {
+        height: 300,
+        categories: ['Current Ad-hoc', 'Under CMC'],
+        xAxisLabel: 'Year',
+        series: [
+            {
+                name: 'Annual Cost',
+                color: (i) => (i === 0 ? '#E24B4A' : '#3B6D11'),
+                values: [Number(chartData[0]?.current || 0), Number(chartData[1]?.cmc || 0)],
+            },
+        ],
+        yFormatter: fmtK,
+        valueFormatter: fmtCost,
+        headroom: 1.15,
+        barRadius: 8,
+        tooltipBuilder: (i) => ({
+            header: i === 0 ? 'Current ad-hoc cost' : 'Under CMC',
+            rows: [{
+                name: i === 0 ? 'Current ad-hoc' : 'Under CMC',
+                color: i === 0 ? '#E24B4A' : '#3B6D11',
+                value: fmtCost(i === 0 ? Number(chartData[0]?.current || 0) : Number(chartData[1]?.cmc || 0)),
+            }],
+        }),
     });
-    svg.addEventListener('mouseleave', () => hideSvgTooltip(svg));
 }
 
 function drawCmc1Line(svg, rows) {
-    if (!svg || !rows.length) return;
-    const max = Math.max(1, ...rows.flatMap((r) => [r.current, r.cmc])) * 1.1;
-    const left = 64, right = 436, top = 22, height = 156, width = right - left;
-    const px = (i) => left + (i * width) / Math.max(1, rows.length - 1);
-    const py = (v) => top + height - (v / max) * height;
-    const p1 = rows.map((r, i) => `${px(i)},${py(r.current)}`).join(' ');
-    const p2 = rows.map((r, i) => `${px(i)},${py(r.cmc)}`).join(' ');
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = top + (i * height) / 4;
-        return `<line x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="${left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
-    }).join('')}</g><polyline fill="none" stroke="#E24B4A" stroke-width="3" points="${p1}"/><polyline fill="none" stroke="#3B6D11" stroke-width="3" points="${p2}"/>${rows.map((r, i) => `
-        <circle tabindex="0" data-cmc1-line="${i}" cx="${px(i)}" cy="${py(r.current)}" r="4" fill="#E24B4A" class="roi-point"/>
-        <circle tabindex="0" data-cmc1-line="${i}" cx="${px(i)}" cy="${py(r.cmc)}" r="4" fill="#3B6D11" class="roi-point"/>
-        <text x="${px(i)}" y="206" text-anchor="middle">${escapeHtml(r.year)}</text>
-    `).join('')}`;
-    svg.querySelectorAll('[data-cmc1-line]').forEach((dot) => {
-        const i = Number(dot.dataset.cmc1Line);
-        const enter = () => svgTooltip(svg, Number(dot.getAttribute('cx')) + 8, 22, [
-            rows[i].year,
-            `Current: ${fmtCost(rows[i].current)}`,
-            `Under CMC: ${fmtCost(rows[i].cmc)}`,
-        ]);
-        const leave = () => hideSvgTooltip(svg);
-        dot.addEventListener('mouseenter', enter);
-        dot.addEventListener('focus', enter);
-        dot.addEventListener('mouseleave', leave);
-        dot.addEventListener('blur', leave);
+    if (!svg || !rows?.length) return;
+    renderLineChart(svg, {
+        height: 300,
+        startAtZero: true,
+        xAxisLabel: 'Year',
+        labels: rows.map((r) => r.year),
+        series: [
+            { name: 'Current', color: '#E24B4A', strokeWidth: 3, values: rows.map((r) => Number(r.current || 0)) },
+            { name: 'Under CMC', color: '#3B6D11', strokeWidth: 3, values: rows.map((r) => Number(r.cmc || 0)) },
+        ],
+        yFormatter: fmtLakh,
+        valueFormatter: fmtCost,
+        headroom: 1.1,
+        dotRadius: 3.5,
     });
-    svg.addEventListener('mouseleave', () => hideSvgTooltip(svg));
 }
 
 function buildCmc1Rows(r) {
@@ -237,74 +202,50 @@ function updateCmc1Report(view, meta, r, rows) {
 }
 
 function drawCmc2Bar(svg, r) {
-    if (!svg) return;
-    const max = Math.max(1, r.yearlyOxygenCost, r.yearlyPSAGasCost + Math.max(0, r.yearlySaving)) * 1.15;
-    const left = 64, right = 436, top = 22, height = 156, base = top + height;
-    const y = (v) => base - (v / max) * height;
-    const oxyH = Math.max(0, (r.yearlyOxygenCost / max) * height);
-    const psaH = Math.max(0, (r.yearlyPSAGasCost / max) * height);
-    const savH = Math.max(0, (Math.max(0, r.yearlySaving) / max) * height);
-
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const yPos = top + (i * height) / 4;
-        return `<line x1="${left}" x2="${right}" y1="${yPos}" y2="${yPos}"/><text x="${left - 8}" y="${yPos + 4}" text-anchor="end">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
-    }).join('')}</g>
-    <rect tabindex="0" data-cmc2-bar="0" x="125" y="${base - oxyH}" width="72" height="${oxyH}" rx="6" fill="#E24B4A" class="roi-bar"/>
-    <rect tabindex="0" data-cmc2-bar="1" x="275" y="${base - psaH}" width="64" height="${psaH}" fill="#2563EB" class="roi-bar"/>
-    <rect tabindex="0" data-cmc2-bar="1" x="275" y="${base - psaH - savH}" width="64" height="${savH}" rx="6" fill="#EAB308" class="roi-bar"/>
-    <text x="161" y="206" text-anchor="middle">Oxygen Current Year Cost</text>
-    <text x="307" y="206" text-anchor="middle">PSA Operational + Savings</text>`;
-
-    svg.querySelectorAll('[data-cmc2-bar]').forEach((bar) => {
-        const idx = Number(bar.dataset.cmc2Bar);
-        const enter = () => svgTooltip(svg, Number(bar.getAttribute('x')) + 10, 22, idx === 0
-            ? ['Oxygen Current Year Cost', `Oxygen Current Year Cost: ${fmtCost(r.yearlyOxygenCost)}`]
-            : ['PSA Operational Cost + Savings', `PSA Operational Cost: ${fmtCost(r.yearlyPSAGasCost)}`, `Savings: ${fmtCost(r.yearlySaving)}`]
-        );
-        const leave = () => hideSvgTooltip(svg);
-        bar.addEventListener('mouseenter', enter);
-        bar.addEventListener('focus', enter);
-        bar.addEventListener('mouseleave', leave);
-        bar.addEventListener('blur', leave);
+    if (!svg || !r) return;
+    renderBarChart(svg, {
+        height: 280,
+        stacked: true,
+        categories: ['Oxygen Current Year Cost', 'PSA Operational + Savings'],
+        series: [
+            { name: 'Oxygen Current Year Cost', color: '#E24B4A', values: [Number(r.yearlyOxygenCost || 0), 0] },
+            { name: 'PSA Operational Cost', color: '#2563EB', values: [0, Number(r.yearlyPSAGasCost || 0)] },
+            { name: 'Savings', color: '#EAB308', values: [0, Math.max(0, Number(r.yearlySaving || 0))] },
+        ],
+        yFormatter: fmtLakh,
+        valueFormatter: fmtCost,
+        headroom: 1.15,
+        barRadius: 8,
+        tooltipBuilder: (i) => (i === 0
+            ? {
+                header: 'Oxygen Current Year Cost',
+                rows: [{ name: 'Oxygen Current Year Cost', color: '#E24B4A', value: fmtCost(r.yearlyOxygenCost) }],
+            }
+            : {
+                header: 'PSA Operational Cost + Savings',
+                rows: [
+                    { name: 'PSA Operational Cost', color: '#2563EB', value: fmtCost(r.yearlyPSAGasCost) },
+                    { name: 'Savings', color: '#B45309', value: fmtCost(r.yearlySaving) },
+                ],
+            }),
     });
-    svg.addEventListener('mouseleave', () => hideSvgTooltip(svg));
 }
 
 function drawCmc2Line(svg, rows) {
-    if (!svg || !rows.length) return;
-    const max = Math.max(1, ...rows.flatMap((d) => [d.buy, d.psa])) * 1.1;
-    const left = 64, right = 436, top = 22, height = 156, width = right - left;
-    const px = (i) => left + (i * width) / Math.max(1, rows.length - 1);
-    const py = (v) => top + height - (v / max) * height;
-    const p1 = rows.map((d, i) => `${px(i)},${py(d.buy)}`).join(' ');
-    const p2 = rows.map((d, i) => `${px(i)},${py(d.psa)}`).join(' ');
-
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = top + (i * height) / 4;
-        return `<line x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="${left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(fmtLakh((max * (4 - i)) / 4))}</text>`;
-    }).join('')}</g>
-    <polyline fill="none" stroke="#E24B4A" stroke-width="3" points="${p1}"/>
-    <polyline fill="none" stroke="#3B6D11" stroke-width="3" points="${p2}"/>
-    ${rows.map((d, i) => `
-        <circle tabindex="0" data-cmc2-line="${i}" cx="${px(i)}" cy="${py(d.buy)}" r="3.5" fill="#E24B4A" class="roi-point"/>
-        <circle tabindex="0" data-cmc2-line="${i}" cx="${px(i)}" cy="${py(d.psa)}" r="3.5" fill="#3B6D11" class="roi-point"/>
-        ${(rows.length <= 12 || i % 2 === 0 || i === rows.length - 1) ? `<text x="${px(i)}" y="206" text-anchor="middle">${escapeHtml(d.label)}</text>` : ''}
-    `).join('')}`;
-
-    svg.querySelectorAll('[data-cmc2-line]').forEach((dot) => {
-        const i = Number(dot.dataset.cmc2Line);
-        const enter = () => svgTooltip(svg, Number(dot.getAttribute('cx')) + 8, 22, [
-            rows[i].label,
-            `Buy Oxygen: ${fmtCost(rows[i].buy)}`,
-            `PSA plant total: ${fmtCost(rows[i].psa)}`,
-        ]);
-        const leave = () => hideSvgTooltip(svg);
-        dot.addEventListener('mouseenter', enter);
-        dot.addEventListener('focus', enter);
-        dot.addEventListener('mouseleave', leave);
-        dot.addEventListener('blur', leave);
+    if (!svg || !rows?.length) return;
+    renderLineChart(svg, {
+        height: 280,
+        startAtZero: true,
+        labels: rows.map((d) => d.label),
+        series: [
+            { name: 'Buy Oxygen', color: '#E24B4A', strokeWidth: 3, values: rows.map((d) => Number(d.buy || 0)) },
+            { name: 'PSA plant total', color: '#3B6D11', strokeWidth: 3, values: rows.map((d) => Number(d.psa || 0)) },
+        ],
+        yFormatter: fmtLakh,
+        valueFormatter: fmtCost,
+        headroom: 1.1,
+        dotRadius: 3.5,
     });
-    svg.addEventListener('mouseleave', () => hideSvgTooltip(svg));
 }
 
 function buildCmc2SheetHtml(r, forReport = false) {

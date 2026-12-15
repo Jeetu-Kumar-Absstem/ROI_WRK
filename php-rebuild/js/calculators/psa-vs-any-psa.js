@@ -4,6 +4,11 @@ import {
     formatIndianCurrency,
     formatNumber,
 } from '../shared/formatters.js';
+import {
+    renderBarChart,
+    renderLineChart,
+    renderPieChart,
+} from '../shared/charts.js';
 import { triggerPrintReport } from '../shared/report.js';
 
 const set = (root, key, value) => {
@@ -11,152 +16,64 @@ const set = (root, key, value) => {
     if (node) node.textContent = value;
 };
 
-function tooltip(svg, x, y, lines) {
-    let group = svg.querySelector('.roi-svg-tooltip');
-    if (!group) {
-        svg.insertAdjacentHTML('beforeend', '<g class="roi-svg-tooltip"><rect></rect><text></text></g>');
-        group = svg.querySelector('.roi-svg-tooltip');
-    }
-    const text = group.querySelector('text');
-    const width = Math.max(...lines.map((line) => line.length)) * 6.4 + 22;
-    const clampedX = Math.max(10, Math.min(440 - width, x));
-    text.innerHTML = lines.map((line, i) => `<tspan x="${clampedX + 10}" dy="${i ? 16 : 0}">${escapeHtml(line)}</tspan>`).join('');
-    group.querySelector('rect').setAttribute('x', String(clampedX));
-    group.querySelector('rect').setAttribute('y', String(y));
-    group.querySelector('rect').setAttribute('width', String(width));
-    group.querySelector('rect').setAttribute('height', String(lines.length * 16 + 12));
-    text.setAttribute('x', String(clampedX + 10));
-    text.setAttribute('y', String(y + 20));
-    group.removeAttribute('hidden');
-}
-
-function hideTooltip(svg) {
-    svg?.querySelector('.roi-svg-tooltip')?.setAttribute('hidden', 'hidden');
-}
-
 function drawCostChart(svg, yearly) {
-    if (!svg) return;
+    if (!svg || !yearly?.length) return;
     const rows = yearly.filter((row) => row.year >= 0);
-    const values = rows.flatMap((row) => [row.absstemCost, row.competitionCost]);
-    const max = Math.max(1, ...values) * 1.1;
-    const left = 56;
-    const top = 20;
-    const width = 380;
-    const height = 156;
-    const point = (value, index) => `${left + (index * width) / Math.max(1, rows.length - 1)},${top + ((max - value) * height) / max}`;
-    const xTicks = rows.map((row, idx) => {
-        if (idx % 2 !== 0 && idx !== rows.length - 1) return '';
-        const xPos = left + (idx * width) / Math.max(1, rows.length - 1);
-        return `<text x="${xPos}" y="207" text-anchor="middle">${row.year}</text>`;
-    }).join('');
-
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = top + (i * height) / 4;
-        return `<line x1="${left}" x2="436" y1="${y}" y2="${y}"/><text x="50" y="${y + 4}" text-anchor="end">${escapeHtml(formatAxisINRMixed((max * (4 - i)) / 4))}</text>`;
-    }).join('')}</g><polyline class="roi-line roi-line--green" points="${rows.map((row, i) => point(row.absstemCost, i)).join(' ')}"/><polyline class="roi-line roi-line--blue" points="${rows.map((row, i) => point(row.competitionCost, i)).join(' ')}"/>${rows.map((row, i) => {
-        const [ax, ay] = point(row.absstemCost, i).split(',');
-        const [cx, cy] = point(row.competitionCost, i).split(',');
-        return `<circle tabindex="0" data-any-cost-index="${i}" data-series="absstem" class="roi-point roi-point--green" cx="${ax}" cy="${ay}" r="4"/><circle tabindex="0" data-any-cost-index="${i}" data-series="competition" class="roi-point roi-point--blue" cx="${cx}" cy="${cy}" r="4"/>`;
-    }).join('')}${xTicks}<text x="${left + width / 2}" y="218" text-anchor="middle" font-size="10">Year</text>`;
-
-    svg.querySelectorAll('[data-any-cost-index]').forEach((dot) => {
-        const index = Number(dot.dataset.anyCostIndex);
-        const enter = () => {
-            dot.classList.add('is-hovered');
-            const row = rows[index];
-            tooltip(svg, Number(dot.getAttribute('cx')) + 8, 22, [
-                `Year ${row.year}`,
-                `Absstem: ${formatIndianCurrency(row.absstemCost)}`,
-                `Competition: ${formatIndianCurrency(row.competitionCost)}`,
-            ]);
-        };
-        const leave = () => {
-            dot.classList.remove('is-hovered');
-            hideTooltip(svg);
-        };
-        dot.addEventListener('mouseenter', enter);
-        dot.addEventListener('focus', enter);
-        dot.addEventListener('mouseleave', leave);
-        dot.addEventListener('blur', leave);
+    renderLineChart(svg, {
+        height: 400,
+        labels: rows.map((row) => String(row.year)),
+        xAxisLabel: 'Year',
+        startAtZero: true,
+        series: [
+            { name: 'Absstem', color: '#10b981', strokeWidth: 2.5, values: rows.map((row) => Number(row.absstemCost || 0)) },
+            { name: 'Competition', color: '#3b82f6', strokeWidth: 2.5, values: rows.map((row) => Number(row.competitionCost || 0)) },
+        ],
+        yFormatter: formatAxisINRMixed,
+        valueFormatter: formatIndianCurrency,
+        headroom: 1.1,
+        dotRadius: 3.5,
+        tooltipBuilder: (i) => ({
+            header: `Year ${rows[i].year}`,
+            rows: [
+                { name: 'Absstem', color: '#10b981', value: formatIndianCurrency(rows[i].absstemCost) },
+                { name: 'Competition', color: '#3b82f6', value: formatIndianCurrency(rows[i].competitionCost) },
+            ],
+        }),
     });
-    svg.addEventListener('mouseleave', () => hideTooltip(svg));
 }
 
 function drawPowerChart(svg, results) {
     if (!svg) return;
-    const values = [Number(results.absstem.totalInputPower), Number(results.competition.totalInputPower)];
-    const max = Math.max(1, ...values) * 1.2;
-    const base = 182;
-    const height = 156;
-    const x = [145, 295];
-    svg.innerHTML = `<g class="roi-chart-grid">${[0, 1, 2, 3, 4].map((i) => {
-        const y = base - i * 39;
-        return `<line x1="56" x2="436" y1="${y}" y2="${y}"/><text x="50" y="${y + 4}" text-anchor="end">${((max * i) / 4).toFixed(1)} kW</text>`;
-    }).join('')}</g>${values.map((value, i) => {
-        const h = Math.max(0, (value / max) * height);
-        return `<rect tabindex="0" data-any-power-index="${i}" class="roi-bar ${i ? 'roi-bar--blue' : 'roi-bar--green'}" x="${x[i]}" y="${base - h}" width="46" height="${h}"/><text x="${x[i] + 23}" y="207" text-anchor="middle">${i ? 'Competition' : 'Absstem'}</text>`;
-    }).join('')}`;
-
-    svg.querySelectorAll('[data-any-power-index]').forEach((bar) => {
-        const i = Number(bar.dataset.anyPowerIndex);
-        const enter = () => {
-            bar.classList.add('is-hovered');
-            tooltip(svg, Number(bar.getAttribute('x')) + 38, 24, [
-                i ? 'Competition' : 'Absstem',
-                `Power: ${formatNumber(values[i])} kW`,
-            ]);
-        };
-        const leave = () => {
-            bar.classList.remove('is-hovered');
-            hideTooltip(svg);
-        };
-        bar.addEventListener('mouseenter', enter);
-        bar.addEventListener('focus', enter);
-        bar.addEventListener('mouseleave', leave);
-        bar.addEventListener('blur', leave);
+    renderBarChart(svg, {
+        height: 300,
+        categories: ['Absstem', 'Competition'],
+        series: [
+            {
+                name: 'Power (kW)',
+                color: (idx) => (idx === 0 ? '#10b981' : '#3b82f6'),
+                values: [Number(results.absstem.totalInputPower || 0), Number(results.competition.totalInputPower || 0)],
+            },
+        ],
+        yFormatter: (v) => `${Number(v).toFixed(0)}`,
+        valueFormatter: (v) => `${formatNumber(v)} kW`,
+        headroom: 1.15,
+        barRadius: 6,
     });
-    svg.addEventListener('mouseleave', () => hideTooltip(svg));
 }
 
 function drawCostPie(svg, results) {
     if (!svg) return;
-    const values = [Number(results.absstem.annualPowerCost), Number(results.competition.annualPowerCost)];
-    const total = values.reduce((a, b) => a + b, 0);
-    const radius = 64;
-    const cx = 165;
-    const cy = 104;
-    let angle = -Math.PI / 2;
-    const slice = (value, index) => {
-        const next = angle + (total ? value / total : 0) * Math.PI * 2;
-        const large = next - angle > Math.PI ? 1 : 0;
-        const x1 = cx + radius * Math.cos(angle);
-        const y1 = cy + radius * Math.sin(angle);
-        const x2 = cx + radius * Math.cos(next);
-        const y2 = cy + radius * Math.sin(next);
-        const path = total && value ? `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${large} 1 ${x2} ${y2} Z` : '';
-        angle = next;
-        return `<path tabindex="0" data-any-pie-index="${index}" class="roi-pie roi-pie--${index ? 'blue' : 'green'}" d="${path}"/>`;
-    };
-    svg.innerHTML = `${values.map(slice).join('')}<text x="255" y="88" fill="#10b981" font-weight="600">Absstem: ${escapeHtml(formatAxisINRMixed(values[0]))}</text><text x="255" y="118" fill="#3b82f6" font-weight="600">Competition: ${escapeHtml(formatAxisINRMixed(values[1]))}</text>`;
-    svg.querySelectorAll('[data-any-pie-index]').forEach((path) => {
-        const i = Number(path.dataset.anyPieIndex);
-        const enter = () => {
-            path.classList.add('is-hovered');
-            tooltip(svg, 230, 22, [
-                i ? 'Competition' : 'Absstem',
-                `Annual Power Cost: ${formatIndianCurrency(values[i])}`,
-            ]);
-        };
-        const leave = () => {
-            path.classList.remove('is-hovered');
-            hideTooltip(svg);
-        };
-        path.addEventListener('mouseenter', enter);
-        path.addEventListener('focus', enter);
-        path.addEventListener('mouseleave', leave);
-        path.addEventListener('blur', leave);
+    const absCost = Number(results.absstem.annualPowerCost || 0);
+    const compCost = Number(results.competition.annualPowerCost || 0);
+    renderPieChart(svg, {
+        height: 300,
+        valueLabel: 'Annual Power Cost',
+        valueFormatter: formatIndianCurrency,
+        slices: [
+            { name: 'Absstem', color: '#10b981', value: absCost, labelText: formatAxisINRMixed(absCost) },
+            { name: 'Competition', color: '#3b82f6', value: compCost, labelText: formatAxisINRMixed(compCost) },
+        ],
     });
-    svg.addEventListener('mouseleave', () => hideTooltip(svg));
 }
 
 function updateGasLabels(root, gasType) {

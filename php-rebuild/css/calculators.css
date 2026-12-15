@@ -309,15 +309,19 @@
     color: #111827;
 }
 
-.roi-php-app .roi-chart-wrap {
-    min-height: 15rem;
+.roi-php-app .roi-chart-wrap,
+.roi-php-app .roi-recharts-host {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
 }
 
-.roi-php-app .roi-chart-wrap svg {
+.roi-php-app .roi-chart-wrap svg,
+.roi-php-app .roi-recharts-svg {
     display: block;
     width: 100%;
-    height: 16rem;
     overflow: visible;
+    user-select: none;
 }
 
 .roi-php-app .roi-chart-grid line {
@@ -325,25 +329,58 @@
     stroke-dasharray: 3 3;
 }
 
-.roi-php-app .roi-chart-wrap text {
-    fill: #4b5563;
-    font-size: 11px;
+.roi-php-app .roi-chart-wrap text,
+.roi-php-app .roi-recharts-host text {
     font-family: 'Lufga', sans-serif;
 }
 
 .roi-php-app .roi-bar--blue { fill: #3b82f6; }
 .roi-php-app .roi-bar--green { fill: #10b981; }
 
-.roi-php-app .roi-bar {
+.roi-php-app .roi-bar,
+.roi-php-app .roi-recharts-bar {
     cursor: pointer;
-    transition: filter 120ms ease;
+    transition: opacity 120ms ease, filter 120ms ease;
 }
 
 .roi-php-app .roi-bar:hover,
-.roi-php-app .roi-bar.is-hovered {
-    filter: brightness(0.9);
-    stroke: #0f172a;
-    stroke-width: 1;
+.roi-php-app .roi-bar.is-hovered,
+.roi-php-app .roi-recharts-bar.is-active {
+    filter: brightness(0.95);
+}
+
+.roi-php-app .roi-recharts-pie-slice {
+    cursor: pointer;
+    transition: filter 120ms ease, transform 120ms ease;
+}
+
+.roi-php-app .roi-recharts-pie-slice.is-active {
+    filter: brightness(0.92);
+}
+
+.roi-php-app .roi-recharts-tooltip {
+    position: absolute;
+    z-index: 40;
+    pointer-events: none;
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 14px rgb(15 23 42 / 0.12);
+    font-family: 'Lufga', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.roi-php-app .roi-recharts-tooltip__label {
+    color: #111827;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.roi-php-app .roi-recharts-tooltip__item {
+    font-weight: 400;
 }
 
 .roi-php-app .roi-line {
@@ -418,25 +455,40 @@
 .roi-php-app .roi-chart-legend {
     display: flex;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 1.25rem;
-    padding-top: 0.5rem;
+    padding-top: 0.35rem;
     color: #374151;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
+
+.roi-php-app .roi-chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.roi-php-app .roi-chart-legend .is-blue { color: #3b82f6; }
+.roi-php-app .roi-chart-legend .is-green { color: #10b981; }
+.roi-php-app .roi-chart-legend .is-purple { color: #8884d8; }
 
 .roi-php-app .roi-chart-legend span::before {
     content: '';
     display: inline-block;
-    width: 0.65rem;
-    height: 0.65rem;
-    margin-right: 0.35rem;
+    width: 0.72rem;
+    height: 0.72rem;
     border-radius: 2px;
-    background: #3b82f6;
+    background: currentColor;
 }
 
-.roi-php-app .roi-chart-legend .is-green::before { background: #10b981; }
-.roi-php-app .roi-chart-legend .is-blue::before { background: #3b82f6; }
-.roi-php-app .roi-chart-legend .is-purple::before { background: #8884d8; }
+.roi-php-app .roi-chart-legend .is-purple::before {
+    width: 1rem;
+    height: 2px;
+    border-radius: 999px;
+    background: #8884d8;
+    box-shadow: inset 0 0 0 0 #8884d8;
+}
 
 .roi-php-app .roi-liquid-table-card {
     overflow: hidden;
