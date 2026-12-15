@@ -141,7 +141,6 @@ function absstem_roi_php_render_shortcode(): string
     $baseUrl = rtrim(absstem_roi_php_root_url(), '/');
     $GLOBALS['roiEmbedOptions'] = [
         'isStandalone' => false,
-        'includeFooter' => false,
         'apiBase' => $baseUrl . '/api',
         'assetsBase' => $baseUrl . '/assets',
         'isAuthenticated' => !empty($_SESSION['roi_auth']['access_token']),

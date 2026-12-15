@@ -13,7 +13,6 @@ if (session_status() === PHP_SESSION_NONE) {
 $applicationName = 'ABSSTEM ROI Calculator';
 $roiEmbedOptions = [
     'isStandalone' => true,
-    'includeFooter' => true,
     'apiBase' => 'api',
     'isAuthenticated' => !empty($_SESSION['roi_auth']['access_token']),
 ];

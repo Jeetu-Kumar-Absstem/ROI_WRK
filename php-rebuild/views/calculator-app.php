@@ -5,20 +5,17 @@
  * Works identically for standalone `index.php` and WordPress shortcode embedding.
  * Expected optional variables via `$roiEmbedOptions`:
  * - isStandalone (bool)
- * - includeFooter (bool)
  * - apiBase (string)
  * - isAuthenticated (bool)
  */
 $roiEmbedOptions = isset($roiEmbedOptions) && is_array($roiEmbedOptions) ? $roiEmbedOptions : [];
 $isStandalone = !empty($roiEmbedOptions['isStandalone']);
-$includeFooter = array_key_exists('includeFooter', $roiEmbedOptions) ? (bool)$roiEmbedOptions['includeFooter'] : $isStandalone;
 $apiBase = isset($roiEmbedOptions['apiBase']) && is_string($roiEmbedOptions['apiBase']) && $roiEmbedOptions['apiBase'] !== ''
     ? rtrim($roiEmbedOptions['apiBase'], '/')
     : 'api';
 $isAuthenticated = array_key_exists('isAuthenticated', $roiEmbedOptions)
     ? (bool)$roiEmbedOptions['isAuthenticated']
     : !empty($_SESSION['roi_auth']['access_token']);
-$currentYear = date('Y');
 ?>
 <div class="roi-calculator<?= $isStandalone ? ' is-standalone' : '' ?>" data-absstem-php-app data-absstem-roi-calculator data-api-base="<?= htmlspecialchars($apiBase, ENT_QUOTES, 'UTF-8') ?>">
     <?php
@@ -77,13 +74,4 @@ $currentYear = date('Y');
             </div>
         </section>
     </div>
-
-    <?php if ($includeFooter): ?>
-        <footer class="roi-php-app__footer"<?= $isAuthenticated ? '' : ' hidden' ?>>
-            <div class="roi-php-app__footer-inner">
-                <p>© <?= htmlspecialchars($currentYear, ENT_QUOTES, 'UTF-8') ?> Absstem Technologies. All rights reserved.</p>
-                <a href="https://absstem.com/" target="_blank" rel="noreferrer">Visit absstem.com</a>
-            </div>
-        </footer>
-    <?php endif; ?>
 </div>
