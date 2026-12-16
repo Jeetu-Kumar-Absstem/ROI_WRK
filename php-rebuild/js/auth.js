@@ -206,7 +206,8 @@ export function initAuth(app, onAuthenticated) {
         }
 
         try {
-            const res = await postAuth({ action: 'signup', ...formData });
+            const redirectTo = `${window.location.origin}${window.location.pathname}`;
+            const res = await postAuth({ action: 'signup', redirectTo, ...formData });
             if (!res.ok) {
                 showError(res.data.error || 'Unable to create your account right now. Please check your connection and try again.');
                 return;

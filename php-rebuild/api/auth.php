@@ -192,9 +192,15 @@ if ($action === 'signup') {
         'updated_at' => gmdate('c'),
     ];
 
+    $signupUrl = $supabaseUrl . '/auth/v1/signup';
+    $signupRedirectTo = trim((string)($input['redirectTo'] ?? ''));
+    if ($signupRedirectTo !== '') {
+        $signupUrl .= '?redirect_to=' . rawurlencode($signupRedirectTo);
+    }
+
     $res = roi_http_json(
         'POST',
-        $supabaseUrl . '/auth/v1/signup',
+        $signupUrl,
         roi_base_headers($supabaseAnonKey),
         [
             'email' => $email,
