@@ -54,7 +54,7 @@ async function loadLetterheadJpeg(src) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL('image/jpeg', 0.75);
+        return canvas;
     } finally {
         URL.revokeObjectURL(objUrl);
     }
@@ -97,7 +97,7 @@ function estimateBase64Bytes(dataUri) {
     return Math.floor((body.length * 3) / 4) - padLen;
 }
 
-function assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, useOpaqueJpeg = false) {
+function assemblePdfFromCanvases(jsPDF, letterheadCanvas, canvases, isShield, compositeQuality = null) {
     const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
@@ -107,29 +107,41 @@ function assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, useO
     const bottomMargin = isShield ? 38 : 30;
     const contentWidth = pdfWidth - marginLeft - marginRight;
     const maxContentHeight = pdfHeight - topMargin - bottomMargin;
+    const letterheadDataUrl = compositeQuality === null ? letterheadCanvas.toDataURL('image/jpeg', 0.72) : '';
 
     canvases.forEach((canvas, idx) => {
         if (idx > 0) pdf.addPage();
-        pdf.addImage(letterheadJpeg, 'JPEG', 0, 0, pdfWidth, pdfHeight, 'roi-letterhead', 'FAST');
-
-        let drawCanvas = canvas;
-        let fmt = 'PNG';
-        if (useOpaqueJpeg) {
-            const comp = document.createElement('canvas');
-            comp.width = canvas.width;
-            comp.height = canvas.height;
-            const ctx = comp.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, comp.width, comp.height);
-            ctx.drawImage(canvas, 0, 0);
-            drawCanvas = comp;
-            fmt = 'JPEG';
-        }
-
-        const dataUrl = drawCanvas.toDataURL(fmt === 'JPEG' ? 'image/jpeg' : 'image/png', 0.8);
         const naturalH = (canvas.height / Math.max(1, canvas.width)) * contentWidth;
         const drawH = Math.min(maxContentHeight, naturalH);
-        pdf.addImage(dataUrl, fmt, marginLeft, topMargin, contentWidth, drawH, undefined, 'FAST');
+
+        if (compositeQuality !== null) {
+            // Composite letterhead + transparent report overlay into one compact JPEG so the
+            // Edge Function upload stays well under HTTP upload proxy thresholds while preserving watermarks.
+            const pageW = letterheadCanvas.width;
+            const pageH = letterheadCanvas.height;
+            const comp = document.createElement('canvas');
+            comp.width = pageW;
+            comp.height = pageH;
+            const ctx = comp.getContext('2d');
+            ctx.drawImage(letterheadCanvas, 0, 0, pageW, pageH);
+            const pxPerMmX = pageW / pdfWidth;
+            const pxPerMmY = pageH / pdfHeight;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(
+                canvas,
+                marginLeft * pxPerMmX,
+                topMargin * pxPerMmY,
+                contentWidth * pxPerMmX,
+                drawH * pxPerMmY
+            );
+            const pageDataUrl = comp.toDataURL('image/jpeg', compositeQuality);
+            pdf.addImage(pageDataUrl, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+        } else {
+            pdf.addImage(letterheadDataUrl, 'JPEG', 0, 0, pdfWidth, pdfHeight, 'roi-letterhead', 'FAST');
+            const dataUrl = canvas.toDataURL('image/png');
+            pdf.addImage(dataUrl, 'PNG', marginLeft, topMargin, contentWidth, drawH, undefined, 'FAST');
+        }
     });
 
     const dataUri = normalizePdfBase64DataUri(pdf.output('datauristring'));
@@ -197,10 +209,14 @@ export async function generateReportPdfBundle(calculatorRoot) {
             canvases.push(canvas);
         }
 
-        const letterheadJpeg = await letterheadPromise;
-        let bundle = assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, false);
-        if (bundle.estimatedBytes > 4.5 * 1024 * 1024) {
-            bundle = assemblePdfFromCanvases(jsPDF, letterheadJpeg, canvases, isShield, true);
+        const letterheadCanvas = await letterheadPromise;
+        let bundle = assemblePdfFromCanvases(jsPDF, letterheadCanvas, canvases, isShield, null);
+        // Keep the base64 payload comfortably under ~430 KB (approx 315 KB PDF) so Edge Function
+        // uploads complete quickly without stalling on constrained upstream connections.
+        const maxEmailSafePdfBytes = 290 * 1024;
+        for (const q of [0.76, 0.64, 0.52, 0.42]) {
+            if (bundle.estimatedBytes <= maxEmailSafePdfBytes) break;
+            bundle = assemblePdfFromCanvases(jsPDF, letterheadCanvas, canvases, isShield, q);
         }
         return bundle;
     } finally {
@@ -246,43 +262,52 @@ export async function triggerPrintReport(calculatorRoot, options = {}) {
 
         triggerBlobDownload(appRoot, bundle.blob, filename);
 
-        let apiRes;
-        let apiJson = {};
-        try {
-            apiRes = await fetch(resolveApiUrl(calculatorRoot, 'export-report.php'), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    tabName,
-                    inputs,
-                    pdfBase64: bundle.pdfBase64,
-                    requestId,
-                }),
-            });
-            apiJson = await apiRes.json().catch(() => ({}));
-        } catch (netErr) {
-            setStatusBanner(banner, 'is-error', `PDF downloaded, but logging and email delivery failed: ${netErr?.message || 'network error'}.`);
-            return;
-        }
-
-        if (apiRes.status === 401) {
-            setStatusBanner(banner, 'is-warning', 'PDF downloaded. Please sign in to save calculations and email reports.');
-            return;
-        }
-
-        if (apiRes.ok && apiJson.ok && apiJson.emailSent) {
-            setStatusBanner(banner, 'is-success', 'PDF downloaded. Calculation saved and emailed.');
-            return;
-        }
-
-        const detail = apiJson.emailError || apiJson.dbError || apiJson.error || `Server error (${apiRes.status})`;
-        setStatusBanner(banner, 'is-error', `PDF downloaded, but email/logging did not complete: ${detail}`);
-    } catch (err) {
-        setStatusBanner(banner, 'is-error', `Unable to generate PDF: ${err?.message || 'unexpected error'}.`);
-    } finally {
+        // Immediately restore Download PDF button so the user can download again without waiting on background logging/email.
         activeExportLock = false;
         if (downloadBtn) downloadBtn.disabled = false;
         if (labelSpan) labelSpan.textContent = originalLabel;
+
+        void (async () => {
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            const timeoutId = controller ? window.setTimeout(() => controller.abort(), 45000) : null;
+            try {
+                const apiRes = await fetch(resolveApiUrl(calculatorRoot, 'export-report.php'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tabName,
+                        inputs,
+                        pdfBase64: bundle.pdfBase64,
+                        requestId,
+                    }),
+                    ...(controller ? { signal: controller.signal } : {}),
+                });
+                const apiJson = await apiRes.json().catch(() => ({}));
+
+                if (apiRes.status === 401) {
+                    const msg = apiJson.error || 'Please sign in again to save calculations and email reports.';
+                    setStatusBanner(banner, 'is-warning', `PDF downloaded. ${msg}`);
+                    return;
+                }
+
+                if (apiRes.ok && apiJson.ok && apiJson.emailSent) {
+                    return;
+                }
+
+                const detail = apiJson.emailError || apiJson.dbError || apiJson.error || `Server error (${apiRes.status})`;
+                setStatusBanner(banner, 'is-error', `PDF downloaded, but email/logging did not complete: ${detail}`);
+            } catch (netErr) {
+                const msg = netErr?.name === 'AbortError' ? 'request timed out after 45s' : (netErr?.message || 'network error');
+                setStatusBanner(banner, 'is-error', `PDF downloaded, but logging and email delivery failed: ${msg}.`);
+            } finally {
+                if (timeoutId !== null) window.clearTimeout(timeoutId);
+            }
+        })();
+    } catch (err) {
+        activeExportLock = false;
+        if (downloadBtn) downloadBtn.disabled = false;
+        if (labelSpan) labelSpan.textContent = originalLabel;
+        setStatusBanner(banner, 'is-error', `Unable to generate PDF: ${err?.message || 'unexpected error'}.`);
     }
 }
 

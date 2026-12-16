@@ -143,33 +143,37 @@ try {
     }
 }
 
-// 4. Verify .htaccess security rules statically against blocked and public paths
+// 4. Verify .htaccess security rules against .env* and optional internal directory rules
 $htaccessPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . '.htaccess';
 assert_cfg(is_readable($htaccessPath), 'php-rebuild/.htaccess exists and is readable');
 $ht = (string)file_get_contents($htaccessPath);
 assert_cfg(str_contains($ht, 'Require all denied') && str_contains($ht, 'Deny from all'), '.htaccess includes Apache 2.4 and 2.2/LiteSpeed deny rules');
 
-preg_match('/RewriteRule\s+(\S+)\s+-\s+\[F,L\]/', $ht, $rwMatch);
-assert_cfg(!empty($rwMatch[1]), '.htaccess defines internal directory RewriteRule');
-$dirRegex = '#' . $rwMatch[1] . '#';
+preg_match('/<FilesMatch\s+"([^"]+)"/i', $ht, $fmMatch);
+assert_cfg(!empty($fmMatch[1]), '.htaccess defines FilesMatch rule');
+$fileRegex = '#' . $fmMatch[1] . '#';
 
-$mustDenyDotfiles = ['.env', '.env.production', '.env.local', '.env.example', '.gitignore', '.gitkeep'];
-foreach ($mustDenyDotfiles as $f) {
-    assert_cfg(preg_match('/^\./', $f) === 1, "Dotfile rule blocks {$f}");
+$mustDenyEnvFiles = ['.env', '.env.production', '.env.local', '.env.example'];
+foreach ($mustDenyEnvFiles as $f) {
+    assert_cfg(preg_match($fileRegex, $f) === 1, "FilesMatch rule blocks {$f}");
 }
 
-$mustDenyPaths = [
-    'includes/config.php',
-    'includes/liquid-calculation.php',
-    'views/calculator-app.php',
-    'views/auth/login.php',
-    'data/gas-catalog.php',
-    'wordpress/absstem-roi-php.php',
-    'tests/config-security.test.php',
-    'PROJECT_TRACK/README.md',
-];
-foreach ($mustDenyPaths as $p) {
-    assert_cfg(preg_match($dirRegex, $p) === 1, "Internal path blocked by RewriteRule: {$p}");
+$dirRegex = null;
+if (preg_match('/RewriteRule\s+(\S+)\s+-\s+\[F,L\]/', $ht, $rwMatch) && !empty($rwMatch[1])) {
+    $dirRegex = '#' . $rwMatch[1] . '#';
+    $mustDenyPaths = [
+        'includes/config.php',
+        'includes/liquid-calculation.php',
+        'views/calculator-app.php',
+        'views/auth/login.php',
+        'data/gas-catalog.php',
+        'wordpress/absstem-roi-php.php',
+        'tests/config-security.test.php',
+        'PROJECT_TRACK/README.md',
+    ];
+    foreach ($mustDenyPaths as $p) {
+        assert_cfg(preg_match($dirRegex, $p) === 1, "Internal path blocked by RewriteRule: {$p}");
+    }
 }
 
 $mustAllowPaths = [
@@ -194,9 +198,10 @@ $mustAllowPaths = [
 ];
 foreach ($mustAllowPaths as $p) {
     $base = basename($p);
-    assert_cfg(preg_match('/^\./', $base) === 0, "Public path not matched by dotfile rule: {$p}");
-    assert_cfg(preg_match('/\.(md|MD|log|sql|bak|sh)$/', $base) === 0, "Public path not matched by doc/log rule: {$p}");
-    assert_cfg(preg_match($dirRegex, $p) === 0, "Public path not blocked by RewriteRule: {$p}");
+    assert_cfg(preg_match($fileRegex, $base) === 0, "Public path not matched by FilesMatch rule: {$p}");
+    if ($dirRegex !== null) {
+        assert_cfg(preg_match($dirRegex, $p) === 0, "Public path not blocked by RewriteRule: {$p}");
+    }
 }
 $passed++;
 

@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 @ini_set('display_errors', '0');
+if (function_exists('set_time_limit')) {
+    @set_time_limit(60);
+}
 
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'config.php';
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'supabase-http.php';
@@ -35,6 +38,20 @@ $action = (string)($input['action'] ?? '');
 
 if ($action === 'status') {
     $auth = $_SESSION['roi_auth'] ?? null;
+    if (is_array($auth) && !empty($auth['access_token'])) {
+        $configStatus = absstem_php_config();
+        $supUrlStatus = rtrim((string)($configStatus['supabase_url'] ?? ''), '/');
+        $supKeyStatus = (string)($configStatus['supabase_anon_key'] ?? '');
+        if ($supUrlStatus !== '' && $supKeyStatus !== '') {
+            $fresh = roi_ensure_fresh_access_token($supUrlStatus, $supKeyStatus, $_SESSION['roi_auth']);
+            if ($fresh['ok']) {
+                $auth = $_SESSION['roi_auth'];
+            } elseif ($fresh['status'] === 401) {
+                unset($_SESSION['roi_auth']);
+                $auth = null;
+            }
+        }
+    }
     echo json_encode([
         'ok' => true,
         'authenticated' => is_array($auth) && !empty($auth['access_token']),
@@ -82,6 +99,7 @@ if ($action === 'login') {
         $_SESSION['roi_auth'] = [
             'access_token' => $res['data']['access_token'],
             'refresh_token' => $res['data']['refresh_token'] ?? '',
+            'expires_at' => roi_jwt_expires_at((string)$res['data']['access_token']) ?? (time() + (int)($res['data']['expires_in'] ?? 3600)),
             'user' => [
                 'id' => $res['data']['user']['id'] ?? '',
                 'email' => $res['data']['user']['email'] ?? $email,

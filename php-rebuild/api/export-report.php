@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 @ini_set('display_errors', '0');
+if (function_exists('set_time_limit')) {
+    @set_time_limit(90);
+}
 
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'config.php';
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'supabase-http.php';
@@ -41,6 +44,12 @@ if ($accessToken === '' || $userId === '') {
 }
 
 $raw = file_get_contents('php://input');
+$contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+if (($raw === false || $raw === '') && $contentLength > 0) {
+    http_response_code(413);
+    echo json_encode(['ok' => false, 'dbSaved' => false, 'emailSent' => false, 'error' => 'Generated PDF payload exceeds the server POST size limit.']);
+    exit;
+}
 $input = json_decode($raw ?: '{}', true);
 if (!is_array($input)) {
     http_response_code(400);
@@ -68,13 +77,22 @@ if ($tabName === '' || strlen($tabName) > 120 || !in_array($tabName, $allowedTab
     exit;
 }
 
-if (!preg_match('/^data:application\/pdf(?:;[^;,]+=[^;,]+)*;base64,([A-Za-z0-9+\/=\r\n]+)$/i', $pdfBase64, $matches)) {
+$base64Pos = stripos($pdfBase64, ';base64,');
+$headerPrefix = $base64Pos !== false ? substr($pdfBase64, 0, $base64Pos + 8) : '';
+$rawBase64Body = $base64Pos !== false ? substr($pdfBase64, $base64Pos + 8) : '';
+if (
+    $base64Pos === false
+    || strlen($headerPrefix) > 160
+    || !preg_match('/^data:application\/pdf(?:;[^;,]+=[^;,]+)*;base64,$/i', $headerPrefix)
+    || $rawBase64Body === ''
+    || strspn($rawBase64Body, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=\r\n") !== strlen($rawBase64Body)
+) {
     http_response_code(422);
     echo json_encode(['ok' => false, 'dbSaved' => false, 'emailSent' => false, 'error' => 'Invalid pdfBase64 format. Expected a base64 PDF data URI.']);
     exit;
 }
 
-$base64Content = preg_replace('/\s+/', '', $matches[1]) ?? '';
+$base64Content = str_replace(["\r", "\n", ' ', "\t"], '', $rawBase64Body);
 $paddingLen = strlen($base64Content) - strlen(rtrim($base64Content, '='));
 $estimatedBytes = (int)floor((strlen($base64Content) * 3) / 4) - $paddingLen;
 $maxAttachmentBytes = 5 * 1024 * 1024;
@@ -127,6 +145,26 @@ if ($supabaseUrl === '' || $supabaseAnonKey === '') {
     exit;
 }
 
+// Refresh Supabase access_token if expired/expiring so overnight sessions still log and email cleanly.
+$tokenCheck = roi_ensure_fresh_access_token($supabaseUrl, $supabaseAnonKey, $_SESSION['roi_auth']);
+if (!$tokenCheck['ok']) {
+    if ($tokenCheck['status'] === 401) {
+        unset($_SESSION['roi_auth']);
+    }
+    http_response_code($tokenCheck['status']);
+    echo json_encode([
+        'ok' => false,
+        'dbSaved' => false,
+        'emailSent' => false,
+        'error' => $tokenCheck['error'],
+    ]);
+    exit;
+}
+$accessToken = $tokenCheck['access_token'];
+$user = is_array($_SESSION['roi_auth']['user'] ?? null) ? $_SESSION['roi_auth']['user'] : $user;
+$userId = trim((string)($user['id'] ?? $userId));
+$userEmail = trim((string)($user['email'] ?? $userEmail));
+
 // 1. Insert calculation record into Supabase `calculations` table (matches DownloadPdfButton.tsx fields).
 $dbSaved = false;
 $dbError = null;
@@ -150,6 +188,16 @@ $calcRes = roi_http_json(
     20
 );
 
+if ($calcRes['status'] === 401) {
+    $retryToken = roi_ensure_fresh_access_token($supabaseUrl, $supabaseAnonKey, $_SESSION['roi_auth'], true);
+    if ($retryToken['ok']) {
+        $accessToken = $retryToken['access_token'];
+        $calcHeaders = roi_base_headers($supabaseAnonKey, $accessToken);
+        $calcHeaders['Prefer'] = 'return=minimal';
+        $calcRes = roi_http_json('POST', $supabaseUrl . '/rest/v1/calculations', $calcHeaders, $calcRow, 20);
+    }
+}
+
 if ($calcRes['status'] >= 200 && $calcRes['status'] < 300) {
     $dbSaved = true;
 } else {
@@ -170,7 +218,7 @@ $emailRes = roi_http_json(
         'pdfBase64' => $pdfBase64,
         'tabName' => $tabName,
     ],
-    35
+    45
 );
 
 if ($emailRes['status'] >= 200 && $emailRes['status'] < 300 && is_array($emailRes['data']) && !empty($emailRes['data']['success'])) {
